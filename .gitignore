@@ -1,0 +1,9 @@
+# IBM ACE Toolkit workspace metadata & compiled BAR artifacts
+.metadata/
+*.bar
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/

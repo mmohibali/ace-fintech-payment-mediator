@@ -1,0 +1,24 @@
+* ==========================================================
+* Enterprise Fintech Payment Gateway - Audit Queue Topology
+* ==========================================================
+
+* Dead-Letter / Backout Queue for failed compliance events
+DEFINE QLOCAL('AUDIT.TRANSFERS.DLQ') +
+       DEFPSIST(YES) +
+       MAXDEPTH(5000) +
+       DESCR('Dead-letter queue for failed transfer audit events') +
+       REPLACE
+
+* Primary Asynchronous Audit Queue (Persistent, Backout-Enabled)
+DEFINE QLOCAL('AUDIT.TRANSFERS.Q') +
+       DEFPSIST(YES) +
+       MAXDEPTH(5000) +
+       BOTHRESH(3) +
+       BOQNAME('AUDIT.TRANSFERS.DLQ') +
+       DESCR('Asynchronous compliance audit trail for completed transfers') +
+       REPLACE
+
+* Grant application client permissions (prevents MQRC 2035)
+SET AUTHREC PROFILE('AUDIT.TRANSFERS.**') OBJTYPE(QUEUE) PRINCIPAL('app') AUTHADD(ALLMQI)
+
+REFRESH SECURITY

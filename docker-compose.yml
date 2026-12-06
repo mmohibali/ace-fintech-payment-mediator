@@ -1,0 +1,32 @@
+services:
+  # 1. Legacy Core Banking SOAP Backend (built in Project 3)
+  core-banking-soap:
+    image: core-banking-soap-service:1.0
+    container_name: core-banking-soap
+    ports:
+      - "8081:8081"
+    networks:
+      - fintech-soa-net
+    restart: unless-stopped
+
+  # 2. IBM MQ Developer Queue Manager (QM1)
+  ibmmq:
+    image: icr.io/ibm-messaging/mq:latest
+    container_name: fintech-ibmmq
+    environment:
+      - LICENSE=accept
+      - MQ_QMGR_NAME=QM1
+      - MQ_APP_PASSWORD=passw0rd
+      - MQ_ADMIN_PASSWORD=passw0rd
+    ports:
+      - "1414:1414"   # MQ Listener Port (IBM ACE connects here)
+      - "9443:9443"   # IBM MQ Web Console (HTTPS)
+    volumes:
+      - ./mq/20-audit-queues.mqsc:/etc/mqm/20-audit-queues.mqsc:ro
+    networks:
+      - fintech-soa-net
+    restart: unless-stopped
+
+networks:
+  fintech-soa-net:
+    driver: bridge
