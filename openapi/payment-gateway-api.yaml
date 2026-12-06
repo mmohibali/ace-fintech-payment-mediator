@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: Fintech Payment Gateway Mediator API
+  version: 1.0.0
+  description: >
+    Enterprise REST-to-SOAP Mediator built on IBM App Connect Enterprise (ACE) v12.
+    Translates modern REST/JSON payment requests into legacy Core Banking SOAP/XML calls
+    and publishes asynchronous compliance audit trails to IBM MQ (AUDIT.TRANSFERS.Q).
+servers:
+  - url: http://localhost:7800/api/v1
+    description: Local IBM ACE v12 Integration Server
+
+paths:
+  /transfers:
+    post:
+      operationId: executeTransfer
+      summary: Execute a funds transfer via legacy SOAP Core Banking
+      parameters:
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          description: Optional UUID v4 for end-to-end distributed tracing (HTTP -> SOAP Header -> IBM MQ CorrelId)
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransferRequest'
+      responses:
+        '200':
+          description: Transfer executed successfully and audit event queued to IBM MQ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '400':
+          description: Validation error or Core Banking business rule rejection (e.g., Insufficient Funds, Frozen Account)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '502':
+          description: Downstream legacy SOAP backend unavailable or timed out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /accounts/{iban}/statement:
+    get:
+      operationId: getAccountStatement
+      summary: Retrieve an account statement from legacy SOAP Core Banking
+      parameters:
+        - name: iban
+          in: path
+          required: true
+          schema:
+            type: string
+            example: PK36SCBL0000001123456702
+        - name: X-Correlation-ID
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Account statement retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatementResponse'
+        '404':
+          description: Account not found in Core Banking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    TransferRequest:
+      type: object
+      required:
+        - idempotencyKey
+        - sourceIban
+        - destinationIban
+        - amount
+        - currency
+      properties:
+        idempotencyKey:
+          type: string
+          format: uuid
+          example: "d94a1c30-8f2a-4b11-9e0d-1234567890ab"
+        sourceIban:
+          type: string
+          example: "PK36SCBL0000001123456702"
+        destinationIban:
+          type: string
+          example: "PK42HABB0000009988776601"
+        amount:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 12500.00
+        currency:
+          type: string
+          enum: [PKR, USD, EUR, GBP, AED]
+          example: "PKR"
+        referenceNote:
+          type: string
+          maxLength: 140
+          example: "Invoice #9042 Vendor Settlement"
+
+    TransferResponse:
+      type: object
+      properties:
+        transactionId:
+          type: string
+          example: "TXN-A1B2C3D4"
+        status:
+          type: string
+          example: "COMPLETED"
+        sourceNewBalance:
+          type: number
+          example: 237500.00
+        currency:
+          type: string
+          example: "PKR"
+        processedAt:
+          type: string
+          format: date-time
+        correlationId:
+          type: string
+          format: uuid
+        auditQueued:
+          type: boolean
+          example: true
+
+    AccountStatementResponse:
+      type: object
+      properties:
+        iban:
+          type: string
+        accountHolderName:
+          type: string
+        currency:
+          type: string
+        currentBalance:
+          type: number
+        accountStatus:
+          type: string
+        correlationId:
+          type: string
+
+    ErrorResponse:
+      type: object
+      description: RFC 7807 inspired structured error response
+      properties:
+        status:
+          type: integer
+          example: 400
+        errorCode:
+          type: string
+          example: "ERR_INSUFFICIENT_FUNDS"
+        message:
+          type: string
+          example: "Insufficient balance in source account."
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
