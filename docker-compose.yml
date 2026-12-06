@@ -27,6 +27,26 @@ services:
       - fintech-soa-net
     restart: unless-stopped
 
+  # 3. IBM App Connect Enterprise (ACE) Developer Integration Server
+  ace-server:
+    image: icr.io/appc-dev/ace-server:latest
+    container_name: fintech-ace-server
+    environment:
+      - LICENSE=accept
+      - ACE_SERVER_NAME=PAYMENT_GATEWAY_IS
+    ports:
+      - "7600:7600"   # IBM ACE Web Admin Dashboard
+      - "7800:7800"   # HTTP REST API Listener
+      - "7843:7843"   # HTTPS REST API Listener
+    volumes:
+      - ./ace:/tmp/ace-src
+    depends_on:
+      - ibmmq
+      - core-banking-soap
+    networks:
+      - fintech-soa-net
+    restart: unless-stopped
+
 networks:
   fintech-soa-net:
     driver: bridge
