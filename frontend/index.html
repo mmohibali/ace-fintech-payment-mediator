@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="g100">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBM App Connect · Fintech Payment Gateway</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ========================================================================
+       IBM CARBON DESIGN SYSTEM — GRAY 100 (NEUTRAL CHARCOAL DEFAULT)
+       Zero navy tint, zero radial blobs, zero neon shadows, crisp 0px grid.
+    ======================================================================== */
+    :root, [data-theme="g100"] {
+      --cds-bg: #161616;
+      --cds-layer-01: #212121;
+      --cds-layer-02: #262626;
+      --cds-layer-03: #333333;
+      --cds-layer-hover: #2f2f2f;
+      --cds-layer-selected: #393939;
+      --cds-field: #262626;
+      --cds-field-hover: #303030;
+      --cds-code-bg: #121212;
+
+      --cds-shell-bg: #111111;
+      --cds-shell-border: #2e2e2e;
+
+      --cds-border-subtle: #333333;
+      --cds-border-strong: #525252;
+      --cds-border-grid: #2b2b2b;
+
+      --cds-text-primary: #f4f4f4;
+      --cds-text-secondary: #c6c6c6;
+      --cds-text-helper: #8d8d8d;
+
+      --cds-blue: #0f62fe;
+      --cds-blue-hover: #0353e9;
+      --cds-blue-active: #002d9c;
+      --cds-blue-text: #78a9ff;
+      --cds-blue-bg: rgba(15, 98, 254, 0.18);
+
+      --cds-green: #42be65;
+      --cds-green-bg: rgba(66, 190, 101, 0.14);
+      --cds-red: #fa4d56;
+      --cds-red-bg: rgba(250, 77, 86, 0.14);
+      --cds-yellow: #f1c21b;
+      --cds-yellow-bg: rgba(241, 194, 27, 0.13);
+      --cds-purple: #be95ff;
+      --cds-purple-bg: rgba(190, 149, 255, 0.14);
+      --cds-gray-tag-bg: #393939;
+      --cds-gray-tag-text: #e0e0e0;
+
+      /* SVG & Code Tokens */
+      --svg-bg: #191919;
+      --svg-dot: #2c2c2c;
+      --svg-frame-bg: rgba(38, 38, 38, 0.45);
+      --svg-frame-stroke: #474747;
+      --svg-node-bg: #242424;
+      --svg-node-stroke: #525252;
+      --svg-node-blue-bg: #16243d;
+      --svg-node-ok-bg: #13291c;
+      --svg-node-err-bg: #2e1518;
+      --svg-edge: #6f6f6f;
+
+      --syn-key: #78a9ff;
+      --syn-str: #42be65;
+      --syn-num: #f1c21b;
+      --syn-bool: #be95ff;
+      --syn-tag: #78a9ff;
+      --syn-attr: #be95ff;
+      --syn-val: #42be65;
+
+      --chart-bar: #4589ff;
+      --chart-bar-hover: #78a9ff;
+      --chart-grid: #2c2c2c;
+      --chart-tick: #8d8d8d;
+      --chart-axis: #525252;
+    }
+
+    /* IBM CARBON GRAY 10 (LIGHT) OVERRIDE */
+    [data-theme="g10"] {
+      --cds-bg: #f4f4f4;
+      --cds-layer-01: #ffffff;
+      --cds-layer-02: #f4f4f4;
+      --cds-layer-03: #e8e8e8;
+      --cds-layer-hover: #ebebeb;
+      --cds-layer-selected: #e0e0e0;
+      --cds-field: #f4f4f4;
+      --cds-field-hover: #e8e8e8;
+      --cds-code-bg: #161616; /* High-contrast dark code well even in light mode */
+
+      --cds-shell-bg: #161616;
+      --cds-shell-border: #393939;
+
+      --cds-border-subtle: #e0e0e0;
+      --cds-border-strong: #8d8d8d;
+      --cds-border-grid: #dcdcdc;
+
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-text-helper: #6f6f6f;
+
+      --cds-blue: #0f62fe;
+      --cds-blue-hover: #0353e9;
+      --cds-blue-active: #002d9c;
+      --cds-blue-text: #0043ce;
+      --cds-blue-bg: #edf5ff;
+
+      --cds-green: #198038;
+      --cds-green-bg: #defbe6;
+      --cds-red: #da1e28;
+      --cds-red-bg: #fff1f1;
+      --cds-yellow: #8e6a00;
+      --cds-yellow-bg: #fcf4d6;
+      --cds-purple: #6929c4;
+      --cds-purple-bg: #f6f2ff;
+      --cds-gray-tag-bg: #e0e0e0;
+      --cds-gray-tag-text: #161616;
+
+      --svg-bg: #fcfcfc;
+      --svg-dot: #dcdcdc;
+      --svg-frame-bg: rgba(244, 244, 244, 0.72);
+      --svg-frame-stroke: #b5b5b5;
+      --svg-node-bg: #ffffff;
+      --svg-node-stroke: #8d8d8d;
+      --svg-node-blue-bg: #edf5ff;
+      --svg-node-ok-bg: #defbe6;
+      --svg-node-err-bg: #fff1f1;
+      --svg-edge: #8d8d8d;
+
+      --chart-bar: #0f62fe;
+      --chart-bar-hover: #0353e9;
+      --chart-grid: #e0e0e0;
+      --chart-tick: #525252;
+      --chart-axis: #c6c6c6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--cds-bg);
+      color: var(--cds-text-primary);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.43;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--cds-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--cds-border-strong); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cds-text-helper); }
+
+    .mono { font-family: "IBM Plex Mono", Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* ========================================================================
+       CARBON UI SHELL HEADER (48px)
+    ======================================================================== */
+    .shell-header {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 48px;
+      background: var(--cds-shell-bg);
+      border-bottom: 1px solid var(--cds-shell-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      color: #f4f4f4;
+    }
+
+    .shell-brand {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      padding: 0 16px;
+      gap: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .shell-brand .ibm { font-weight: 400; color: #a8a8a8; }
+    .shell-brand .product { font-weight: 600; color: #ffffff; }
+    .shell-sep { width: 1px; height: 18px; background: #393939; margin: 0 4px; }
+    .shell-server { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #8d8d8d; }
+
+    .shell-right { display: flex; align-items: center; height: 100%; }
+
+    .health-strip { display: flex; align-items: center; height: 100%; border-left: 1px solid var(--cds-shell-border); }
+    .health-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      height: 100%;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: #c6c6c6;
+      border-right: 1px solid var(--cds-shell-border);
+      white-space: nowrap;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #525252; flex-shrink: 0; }
+    .dot.up { background: #42be65; }
+    .dot.down { background: #fa4d56; }
+
+    .shell-icon-btn {
+      height: 48px;
+      padding: 0 14px;
+      background: transparent;
+      color: #c6c6c6;
+      border: none;
+      border-right: 1px solid var(--cds-shell-border);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 110ms ease, color 110ms ease;
+    }
+    .shell-icon-btn:hover { background: #262626; color: #ffffff; }
+
+    .shell-cta {
+      height: 48px;
+      padding: 0 18px;
+      background: var(--cds-blue);
+      color: #ffffff;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 110ms ease;
+      white-space: nowrap;
+    }
+    .shell-cta:hover { background: var(--cds-blue-hover); }
+    .shell-cta:disabled { background: #393939; color: #8d8d8d; cursor: wait; }
+
+    /* ========================================================================
+       APP LAYOUT: SIDEBAR + MAIN WORKSPACE
+    ======================================================================== */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      padding-top: 48px;
+      min-height: 100vh;
+    }
+
+    .sidenav {
+      background: var(--cds-layer-01);
+      border-right: 1px solid var(--cds-border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 48px;
+      height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      padding: 20px 16px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--cds-text-helper);
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-left: 3px solid transparent;
+      color: var(--cds-text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 110ms ease, color 110ms ease;
+    }
+    .nav-btn:hover { background: var(--cds-layer-hover); color: var(--cds-text-primary); }
+    .nav-btn.active {
+      background: var(--cds-layer-selected);
+      color: var(--cds-text-primary);
+      font-weight: 600;
+      border-left-color: var(--cds-blue);
+    }
+    .nav-btn-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .nav-badge {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      padding: 1px 6px;
+      background: var(--cds-gray-tag-bg);
+      color: var(--cds-gray-tag-text);
+    }
+
+    /* Fixed clean 2-line Deployed Flows list (Zero collision) */
+    .flow-list { padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .flow-item {
+      padding: 8px 10px;
+      background: var(--cds-layer-02);
+      border: 1px solid var(--cds-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .flow-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flow-item-name {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--cds-text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .flow-item-path {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10.5px;
+      color: var(--cds-text-helper);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .nav-footer {
+      border-top: 1px solid var(--cds-border-subtle);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--cds-text-helper);
+    }
+    .nav-footer-row { display: flex; justify-content: space-between; gap: 8px; }
+    .nav-footer-row span:last-child { color: var(--cds-text-secondary); }
+
+    /* ========================================================================
+       WORKSPACE & HEADERS
+    ======================================================================== */
+    .workspace {
+      padding: 22px 26px 48px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 20px; }
+    .view-panel.active { display: flex; }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--cds-border-subtle);
+    }
+    .breadcrumb { font-size: 12px; color: var(--cds-text-helper); margin-bottom: 4px; }
+    .breadcrumb span { color: var(--cds-blue-text); }
+    .page-title { font-size: 24px; font-weight: 400; letter-spacing: -0.2px; color: var(--cds-text-primary); }
+
+    /* ========================================================================
+       PIXEL-LOCKED 4-COLUMN KPI STRIP
+    ======================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--cds-border-grid);
+      border: 1px solid var(--cds-border-subtle);
+    }
+    .kpi-tile {
+      background: var(--cds-layer-01);
+      padding: 16px;
+      min-width: 0;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 110ms ease;
+    }
+    .kpi-tile.clickable { cursor: pointer; }
+    .kpi-tile.clickable:hover { background: var(--cds-layer-hover); }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--cds-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-value {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--cds-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-meta {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: var(--cds-text-helper);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ========================================================================
+       PANELS, TAGS, BUTTONS & INPUTS
+    ======================================================================== */
+    .panel {
+      background: var(--cds-layer-01);
+      border: 1px solid var(--cds-border-subtle);
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--cds-border-subtle);
+    }
+    .panel-title { font-size: 14px; font-weight: 600; color: var(--cds-text-primary); }
+    .panel-sub { font-size: 12px; color: var(--cds-text-helper); margin-top: 2px; }
+    .panel-body { padding: 16px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-gray { background: var(--cds-gray-tag-bg); color: var(--cds-gray-tag-text); }
+    .tag-blue { background: var(--cds-blue-bg); color: var(--cds-blue-text); }
+    .tag-green { background: var(--cds-green-bg); color: var(--cds-green); }
+    .tag-red { background: var(--cds-red-bg); color: var(--cds-red); }
+    .tag-yellow { background: var(--cds-yellow-bg); color: var(--cds-yellow); }
+    .tag-purple { background: var(--cds-purple-bg); color: var(--cds-purple); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    }
+    .btn:focus-visible { outline: 2px solid var(--cds-blue); outline-offset: 1px; }
+
+    .btn-primary { background: var(--cds-blue); color: #ffffff; height: 40px; font-size: 13px; padding: 0 16px; }
+    .btn-primary:hover { background: var(--cds-blue-hover); }
+    .btn-primary:active { background: var(--cds-blue-active); }
+
+    .btn-secondary { background: #393939; color: #f4f4f4; }
+    .btn-secondary:hover { background: #4c4c4c; }
+
+    .btn-tertiary { background: transparent; color: var(--cds-blue-text); border-color: var(--cds-blue); }
+    .btn-tertiary:hover { background: var(--cds-blue); color: #ffffff; }
+
+    .btn-ghost { background: transparent; color: var(--cds-text-primary); border-color: var(--cds-border-strong); }
+    .btn-ghost:hover { background: var(--cds-layer-hover); }
+
+    .btn-danger-ghost { background: transparent; color: var(--cds-red); border-color: rgba(250, 77, 86, 0.45); }
+    .btn-danger-ghost:hover { background: var(--cds-red-bg); border-color: var(--cds-red); }
+
+    .field-group { display: flex; flex-direction: column; gap: 12px; }
+    .field-row-amt { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--cds-text-secondary); margin-bottom: 5px; }
+
+    .cds-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      background: var(--cds-field);
+      border: none;
+      border-bottom: 1px solid var(--cds-border-strong);
+      color: var(--cds-text-primary);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      transition: background 110ms ease;
+    }
+    .cds-input:hover { background: var(--cds-field-hover); }
+    .cds-input:focus { outline: 2px solid var(--cds-blue); outline-offset: -2px; }
+
+    /* ========================================================================
+       WORKBENCH PIPELINE STRIP + 2-COL GRID
+    ======================================================================== */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--cds-border-grid);
+    }
+    .stage {
+      background: var(--cds-layer-01);
+      padding: 12px 14px;
+      border-top: 3px solid var(--cds-border-subtle);
+      min-width: 0;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .stage.ok { border-top-color: var(--cds-green); }
+    .stage.err { border-top-color: var(--cds-red); background: var(--cds-red-bg); }
+    .stage.skipped { border-top-color: var(--cds-border-strong); opacity: 0.55; }
+    .stage-num { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--cds-text-helper); }
+    .stage-name { font-size: 13px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stage-detail { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--cds-text-secondary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .carbon-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--cds-border-subtle);
+      background: var(--cds-layer-02);
+      overflow-x: auto;
+    }
+    .carbon-tab {
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--cds-text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 110ms ease, color 110ms ease;
+    }
+    .carbon-tab:hover { background: var(--cds-layer-hover); color: var(--cds-text-primary); }
+    .carbon-tab.active {
+      background: var(--cds-layer-01);
+      color: var(--cds-text-primary);
+      font-weight: 600;
+      border-bottom-color: var(--cds-blue);
+    }
+
+    /* ========================================================================
+       CARBON DATA TABLES
+    ======================================================================== */
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table.cds-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    table.cds-table thead th {
+      background: var(--cds-layer-03);
+      color: var(--cds-text-primary);
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 10px 14px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--cds-border-strong);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    table.cds-table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--cds-border-subtle);
+      color: var(--cds-text-primary);
+      white-space: nowrap;
+    }
+    table.cds-table tbody tr { background: var(--cds-layer-01); }
+    table.cds-table tbody tr:hover { background: var(--cds-layer-hover); }
+    table.cds-table tbody tr.clickable { cursor: pointer; }
+    table.cds-table tbody tr.selected { background: var(--cds-blue-bg); }
+    table.cds-table td.num, table.cds-table th.num { text-align: right; font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
+
+    /* ========================================================================
+       HIGH-CONTRAST CODE INSPECTOR (LINE NUMBERS + PROTOCOL HEADERS)
+    ======================================================================== */
+    .code-shell {
+      background: var(--cds-code-bg);
+      border: 1px solid var(--cds-border-subtle);
+      color: #f4f4f4;
+    }
+    .code-headers {
+      padding: 8px 12px;
+      border-bottom: 1px solid #2b2b2b;
+      background: #1a1a1a;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      color: #a8a8a8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+    .code-headers strong { color: #e0e0e0; font-weight: 500; }
+
+    .code-body {
+      padding: 12px 14px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      overflow: auto;
+      max-height: 250px;
+      color: #e0e0e0;
+      white-space: pre;
+    }
+    .code-line { display: flex; gap: 14px; }
+    .ln {
+      user-select: none;
+      color: #525252;
+      min-width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .lc { white-space: pre-wrap; word-break: break-word; min-width: 0; }
+
+    .jk { color: #78a9ff; }
+    .js { color: #42be65; }
+    .jn { color: #f1c21b; }
+    .jb { color: #be95ff; }
+    .xt { color: #78a9ff; }
+    .xa { color: #be95ff; }
+    .xv { color: #42be65; }
+
+    /* ========================================================================
+       INTERACTIVE SVG SCHEMATIC + NODE SPEC DRAWER
+    ======================================================================== */
+    .svg-canvas {
+      background-color: var(--svg-bg);
+      background-image: radial-gradient(var(--svg-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .edge-line { fill: none; stroke: var(--svg-edge); stroke-width: 1.6; transition: stroke 180ms ease; }
+    .edge-line.blue { stroke: #0f62fe; stroke-width: 2.3; }
+    .edge-line.ok { stroke: #42be65; stroke-width: 2.3; }
+    .edge-line.err { stroke: #fa4d56; stroke-width: 2.3; }
+
+    .g-node { cursor: pointer; }
+    .node-box { fill: var(--svg-node-bg); stroke: var(--svg-node-stroke); stroke-width: 1.3; transition: all 180ms ease; }
+    .g-node:hover .node-box { stroke: #78a9ff; }
+    .g-node.blue .node-box { fill: var(--svg-node-blue-bg); stroke: #0f62fe; stroke-width: 2; }
+    .g-node.ok .node-box { fill: var(--svg-node-ok-bg); stroke: #42be65; stroke-width: 2; }
+    .g-node.err .node-box { fill: var(--svg-node-err-bg); stroke: #fa4d56; stroke-width: 2; }
+    .g-node.dim { opacity: 0.42; }
+    .g-node.selected .node-box { stroke: #f1c21b; stroke-width: 2.2; }
+
+    .node-spec-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--cds-border-grid);
+      border-top: 1px solid var(--cds-border-subtle);
+    }
+    .spec-cell {
+      background: var(--cds-layer-02);
+      padding: 10px 14px;
+      min-width: 0;
+    }
+    .spec-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--cds-text-helper); }
+    .spec-v { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--cds-text-primary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Chronological 1 -> 2 -> 3 Wire Stack */
+    .wire-3col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Inline Alert & Toast */
+    .inline-alert {
+      display: none;
+      padding: 12px 14px;
+      border-left: 3px solid var(--cds-red);
+      background: var(--cds-red-bg);
+    }
+    .inline-alert.show { display: block; }
+
+    .toast-host {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .cds-toast {
+      width: 340px;
+      background: #111111;
+      color: #f4f4f4;
+      border: 1px solid #393939;
+      border-left: 3px solid var(--cds-blue);
+      padding: 12px 14px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 150ms ease;
+    }
+    .cds-toast.show { opacity: 1; transform: translateY(0); }
+    .cds-toast.ok { border-left-color: #42be65; }
+    .cds-toast.err { border-left-color: #fa4d56; }
+    .cds-toast-title { font-weight: 600; margin-bottom: 2px; }
+    .cds-toast-sub { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: #a8a8a8; }
+
+    @media (max-width: 1280px) {
+      .wire-3col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1140px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .pipeline-strip { grid-template-columns: repeat(2, 1fr); }
+      .node-spec-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidenav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--cds-border-subtle); }
+      .health-strip { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- IBM Carbon UI Shell Header -->
+  <header class="shell-header">
+    <div class="shell-brand">
+      <span class="ibm">IBM</span>
+      <span class="product">App Connect</span>
+      <span class="shell-sep"></span>
+      <span class="shell-server">PAYMENT_GATEWAY_IS</span>
+    </div>
+
+    <div class="shell-right">
+      <div class="health-strip">
+        <div class="health-cell"><span id="dot-ace" class="dot"></span>ACE :7800</div>
+        <div class="health-cell"><span id="dot-soap" class="dot"></span>SOAP :8081</div>
+        <div class="health-cell"><span id="dot-mq" class="dot"></span>MQ QM1 (<span id="hdr-mq-depth" class="tabular">0</span>)</div>
+      </div>
+
+      <button id="theme-btn" class="shell-icon-btn" onclick="toggleTheme()" title="Switch IBM Carbon Gray-100 / Gray-10 theme">
+        <span id="theme-label">Theme: G100</span>
+      </button>
+
+      <button id="demo-btn" class="shell-cta" onclick="runShowcaseDemo()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l10 5.5-10 5.5z"/></svg>
+        Run live demo
+      </button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- Left Navigation Rail -->
+    <aside class="sidenav">
+      <div>
+        <div class="nav-label">Integration Runtime</div>
+
+        <button id="nav-workbench" class="nav-btn active" onclick="switchView('workbench')">
+          <span class="nav-btn-left">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 0h5v5H9V9z"/></svg>
+            Gateway Workbench
+          </span>
+        </button>
+
+        <button id="nav-topology" class="nav-btn" onclick="switchView('topology')">
+          <span class="nav-btn-left">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h4v3H2V3zm8 0h4v3h-4V3zM6 4.5h4M10 10h4v3h-4v-3zM4 6v5.5h6" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+            Flow &amp; Wire Inspector
+          </span>
+        </button>
+
+        <button id="nav-mq" class="nav-btn" onclick="switchView('mq')">
+          <span class="nav-btn-left">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2H2V3zm0 4h12v2H2V7zm0 4h12v2H2v-2z"/></svg>
+            IBM MQ Audit Queue
+          </span>
+          <span id="nav-mq-badge" class="nav-badge tabular">0</span>
+        </button>
+
+        <div class="nav-label">Deployed Flows</div>
+        <div class="flow-list">
+          <div class="flow-item">
+            <div class="flow-item-top">
+              <span class="flow-item-name">ExecuteTransfer</span>
+              <span class="tag tag-green" style="height:18px; font-size:10px; padding:0 6px;">Started</span>
+            </div>
+            <div class="flow-item-path">POST /api/v1/transfers</div>
+          </div>
+
+          <div class="flow-item">
+            <div class="flow-item-top">
+              <span class="flow-item-name">GetAccountStatement</span>
+              <span class="tag tag-green" style="height:18px; font-size:10px; padding:0 6px;">Started</span>
+            </div>
+            <div class="flow-item-path">GET /api/v1/accounts/*</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-footer">
+        <div class="nav-footer-row"><span>Engine</span><span>ACE 11.0.0.12</span></div>
+        <div class="nav-footer-row"><span>Policy</span><span>QM1Policy</span></div>
+        <div class="nav-footer-row"><span>Queue</span><span>AUDIT.TRANSFERS.Q</span></div>
+        <div class="nav-footer-row"><span>Contracts</span><span>WSDL 1.1 / OAS 3</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="workspace">
+
+      <!-- ====================================================================
+           VIEW 1: GATEWAY WORKBENCH
+      ==================================================================== -->
+      <section id="view-workbench" class="view-panel active">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb"><span>PAYMENT_GATEWAY_IS</span> / PaymentGatewayMediator / Workbench</div>
+            <h1 class="page-title">Fintech Payment Gateway Mediator</h1>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="syncAllData()">Refresh runtime</button>
+            <button class="btn btn-tertiary" onclick="switchView('topology')">Inspect SOAP wire &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Pixel-Locked 4-Column KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-tile clickable" onclick="selectAccount('PK36SCBL0000001123456702')">
+            <div class="kpi-head">
+              <span class="kpi-label">Source Account (SCBL)</span>
+              <span class="tag tag-blue">Active</span>
+            </div>
+            <div id="kpi-scbl" class="kpi-value tabular">—</div>
+            <div class="kpi-meta">PK36SCBL0000001123456702</div>
+          </div>
+
+          <div class="kpi-tile clickable" onclick="selectAccount('PK42HABB0000009988776601')">
+            <div class="kpi-head">
+              <span class="kpi-label">Dest Account (HABB)</span>
+              <span class="tag tag-purple">Counterparty</span>
+            </div>
+            <div id="kpi-habb" class="kpi-value tabular">—</div>
+            <div class="kpi-meta">PK42HABB0000009988776601</div>
+          </div>
+
+          <div class="kpi-tile clickable" onclick="switchView('mq')">
+            <div class="kpi-head">
+              <span class="kpi-label">IBM MQ Audit Depth</span>
+              <span class="tag tag-green">Persistent</span>
+            </div>
+            <div id="kpi-mq-depth" class="kpi-value tabular">0</div>
+            <div class="kpi-meta">QM1 · AUDIT.TRANSFERS.Q</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-head">
+              <span class="kpi-label">Last Mediation Latency</span>
+              <span id="kpi-status-tag" class="tag tag-gray">Idle</span>
+            </div>
+            <div id="kpi-latency" class="kpi-value tabular">—</div>
+            <div id="kpi-correl" class="kpi-meta">Awaiting REST invocation</div>
+          </div>
+        </div>
+
+        <!-- 5-Stage Pipeline Status Strip -->
+        <div class="panel">
+          <div class="panel-head" style="padding: 10px 16px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="panel-title">Mediation Pipeline Execution</span>
+              <span id="wb-flow-tag" class="tag tag-gray">ExecuteTransfer.msgflow</span>
+            </div>
+            <button class="btn btn-ghost" style="height:26px; font-size:11px;" onclick="switchView('topology')">Open interactive schematic &rarr;</button>
+          </div>
+          <div class="pipeline-strip">
+            <div id="st-1" class="stage">
+              <div class="stage-num">01 / INGRESS</div>
+              <div class="stage-name">HTTPInput (JSON)</div>
+              <div id="st-1-sub" class="stage-detail">Port 7800 · Ready</div>
+            </div>
+            <div id="st-2" class="stage">
+              <div class="stage-num">02 / ESQL MAP</div>
+              <div class="stage-name">BuildSoapRequest</div>
+              <div id="st-2-sub" class="stage-detail">JSON &rarr; XMLNSC</div>
+            </div>
+            <div id="st-3" class="stage">
+              <div class="stage-num">03 / CORE SOAP</div>
+              <div class="stage-name">Core Banking :8081</div>
+              <div id="st-3-sub" class="stage-detail">SOAP 1.1 / WSDL</div>
+            </div>
+            <div id="st-4" class="stage">
+              <div class="stage-num">04 / ESQL REPLY</div>
+              <div class="stage-name">Map / Fault Handler</div>
+              <div id="st-4-sub" class="stage-detail">IBAN mask · Fault map</div>
+            </div>
+            <div id="st-5" class="stage">
+              <div class="stage-num">05 / ASYNC MQ</div>
+              <div class="stage-name">MQOutput (QM1)</div>
+              <div id="st-5-sub" class="stage-detail">AUDIT.TRANSFERS.Q</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Operational Grid -->
+        <div class="workbench-grid">
+          <!-- Left: Transfer Composer -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Execute Funds Transfer</div>
+                <div class="panel-sub mono">POST /api/v1/transfers</div>
+              </div>
+              <span id="transfer-badge" class="tag tag-gray">Idle</span>
+            </div>
+
+            <div class="panel-body">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                <button class="btn btn-ghost" onclick="applyPreset('happy')">Standard (1,500 PKR)</button>
+                <button class="btn btn-danger-ghost" onclick="applyPreset('overdraft')">Overdraft fault (400)</button>
+                <button class="btn btn-danger-ghost" onclick="triggerInvalidIban()">Invalid IBAN (404)</button>
+              </div>
+
+              <div class="field-group">
+                <div class="field">
+                  <label for="srcIban">Source IBAN</label>
+                  <input id="srcIban" class="cds-input" value="PK36SCBL0000001123456702" />
+                </div>
+                <div class="field">
+                  <label for="dstIban">Destination IBAN</label>
+                  <input id="dstIban" class="cds-input" value="PK42HABB0000009988776601" />
+                </div>
+                <div class="field-row-amt">
+                  <div class="field">
+                    <label for="amount">Amount</label>
+                    <input id="amount" class="cds-input tabular" type="number" step="0.01" value="1500.00" />
+                  </div>
+                  <div class="field">
+                    <label for="currency">Currency</label>
+                    <input id="currency" class="cds-input" value="PKR" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="refNote">Reference note</label>
+                  <input id="refNote" class="cds-input" value="ACE ESQL Settlement" />
+                </div>
+                <div class="field">
+                  <label for="corrId">X-Correlation-ID (SOAP header &amp; MQMD.CorrelId)</label>
+                  <input id="corrId" class="cds-input" />
+                </div>
+
+                <button class="btn btn-primary" onclick="executeTransfer()" style="width:100%; justify-content:space-between;">
+                  <span>Execute transfer via IBM ACE</span>
+                  <span>&rarr;</span>
+                </button>
+              </div>
+
+              <div style="margin-top:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-size:12px; color:var(--cds-text-secondary); font-weight:500;">Gateway JSON response</span>
+                  <button class="btn btn-ghost" style="height:24px; padding:0 8px; font-size:11px;" onclick="copyLastResponse()">Copy JSON</button>
+                </div>
+                <div class="code-shell">
+                  <div id="transfer-out" class="code-body" style="max-height:190px;">Ready. Submit a transfer to invoke ExecuteTransfer.msgflow.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Core Banking Statement -->
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Core Banking Account Statement</div>
+                <div class="panel-sub mono">GET /api/v1/accounts/{iban}/statement</div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input id="stmtIban" class="cds-input" style="height:32px; width:215px;" value="PK36SCBL0000001123456702" />
+                <button class="btn btn-secondary" onclick="fetchStatement()">Query SOAP</button>
+              </div>
+            </div>
+
+            <div class="carbon-tabs">
+              <button id="acct-tab-scbl" class="carbon-tab active" onclick="selectAccount('PK36SCBL0000001123456702')">Source · SCBL (6702)</button>
+              <button id="acct-tab-habb" class="carbon-tab" onclick="selectAccount('PK42HABB0000009988776601')">Destination · HABB (6601)</button>
+            </div>
+
+            <div class="panel-body" style="display:flex; flex-direction:column; gap:16px;">
+              <div id="stmt-fault-box" class="inline-alert">
+                <div style="font-weight:600; margin-bottom:8px; color:var(--cds-red);">SOAP Fault Translated (HTTP 404)</div>
+                <div class="code-shell">
+                  <div id="stmt-error" class="code-body" style="max-height:190px;"></div>
+                </div>
+              </div>
+
+              <div id="stmt-healthy-section" style="display:flex; flex-direction:column; gap:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px;">
+                  <div>
+                    <div style="font-size:12px; color:var(--cds-text-secondary);">Ledger Balance</div>
+                    <div id="stmt-iban-label" class="mono" style="font-size:12px; color:var(--cds-text-helper); margin-top:2px;">—</div>
+                  </div>
+                  <div id="stmt-balance" class="mono tabular" style="font-size:24px; font-weight:500; color:var(--cds-text-primary);">—</div>
+                </div>
+
+                <div style="height:160px; width:100%; border:1px solid var(--cds-border-subtle); padding:10px 12px; background:var(--cds-layer-02);">
+                  <canvas id="txChart"></canvas>
+                </div>
+
+                <div class="table-scroll" style="border:1px solid var(--cds-border-subtle); max-height:245px; overflow-y:auto;">
+                  <table class="cds-table">
+                    <thead>
+                      <tr>
+                        <th>Transaction ID</th>
+                        <th>Direction</th>
+                        <th>Counterparty IBAN</th>
+                        <th class="num">Amount (PKR)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="stmt-rows">
+                      <tr><td colspan="4" style="text-align:center; color:var(--cds-text-helper); padding:20px;">Loading ledger...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Preview: Recent IBM MQ Audit Trail -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Recent IBM MQ Audit Events</div>
+              <div class="panel-sub">Live browse of <span class="mono">QM1 / AUDIT.TRANSFERS.Q</span> · Click any row to inspect full MQMD &amp; masked JSON</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost" onclick="loadMqAudit()">Refresh queue</button>
+              <button class="btn btn-tertiary" onclick="switchView('mq')">Full MQ browser &rarr;</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="cds-table">
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>MQMD Persistence</th>
+                  <th>Masked Source IBAN</th>
+                  <th>Masked Dest IBAN</th>
+                  <th class="num">Amount</th>
+                  <th>Correlation ID</th>
+                </tr>
+              </thead>
+              <tbody id="mq-preview-body">
+                <tr><td colspan="6" style="text-align:center; color:var(--cds-text-helper); padding:20px;">Browsing queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: INTERACTIVE FLOW SCHEMATIC & 1 -> 2 -> 3 WIRE DIFF
+      ==================================================================== -->
+      <section id="view-topology" class="view-panel">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb"><span>PAYMENT_GATEWAY_IS</span> / Architecture / Flow &amp; Wire Trace</div>
+            <h1 class="page-title">Message Flow Schematic &amp; Protocol Wire Diff</h1>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost" onclick="switchView('workbench')">&larr; Back to workbench</button>
+            <button class="btn btn-secondary" onclick="quickWireTest('happy')">Test 200 OK flow</button>
+            <button class="btn btn-danger-ghost" onclick="quickWireTest('overdraft')">Test 400 SOAP Fault</button>
+          </div>
+        </div>
+
+        <!-- Interactive Orthogonal SVG Engineering Schematic -->
+        <div class="panel">
+          <div class="panel-head">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="panel-title">Execution Schematic</span>
+              <span id="svg-flow-name" class="tag tag-blue">ExecuteTransfer.msgflow</span>
+              <span style="font-size:12px; color:var(--cds-text-helper);">Click any node to inspect ACE configuration</span>
+            </div>
+            <div style="display:flex; gap:14px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--cds-text-secondary);">
+              <span>Status: <strong id="svg-hud-status" style="color:var(--cds-text-primary);">IDLE</strong></span>
+              <span>Latency: <strong id="svg-hud-latency" class="tabular">—</strong></span>
+            </div>
+          </div>
+
+          <div class="svg-canvas">
+            <svg id="flow-svg" viewBox="0 0 1080 230" style="width:100%; min-width:780px; height:auto; display:block;">
+              <defs>
+                <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6f6f6f" />
+                </marker>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#42be65" />
+                </marker>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f62fe" />
+                </marker>
+                <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#fa4d56" />
+                </marker>
+              </defs>
+
+              <!-- IBM ACE Container Frame -->
+              <rect x="194" y="10" width="668" height="210" fill="var(--svg-frame-bg)" stroke="var(--svg-frame-stroke)" stroke-dasharray="4 4" />
+              <text x="208" y="27" fill="var(--cds-text-helper)" font-family="IBM Plex Mono" font-size="10" font-weight="600">IBM APP CONNECT ENTERPRISE · PAYMENT_GATEWAY_IS</text>
+
+              <!-- Orthogonal Connectors -->
+              <path id="e-in" class="edge-line" d="M 164 114 L 216 114" marker-end="url(#arrow-gray)" />
+              <path id="e-soap" class="edge-line" d="M 378 114 L 434 114" marker-end="url(#arrow-gray)" />
+              <path id="e-ok" class="edge-line" d="M 600 98 L 634 98 L 634 68 L 668 68" marker-end="url(#arrow-gray)" />
+              <path id="e-fault" class="edge-line" d="M 600 130 L 634 130 L 634 166 L 668 166" marker-end="url(#arrow-gray)" />
+              <path id="e-mq" class="edge-line" d="M 836 56 L 904 56" marker-end="url(#arrow-gray)" />
+              <path id="e-reply-ok" class="edge-line" d="M 836 80 L 876 80 L 876 144 L 904 144" marker-end="url(#arrow-gray)" />
+              <path id="e-reply-err" class="edge-line" d="M 836 166 L 904 166" marker-end="url(#arrow-gray)" />
+
+              <text x="640" y="61" fill="var(--cds-text-helper)" font-family="IBM Plex Mono" font-size="9">Out</text>
+              <text x="640" y="159" fill="var(--cds-text-helper)" font-family="IBM Plex Mono" font-size="9">Err</text>
+              <text x="844" y="48" fill="var(--cds-text-helper)" font-family="IBM Plex Mono" font-size="9">out1 · MQ</text>
+
+              <!-- Clickable Nodes -->
+              <g id="n-client" class="g-node" onclick="inspectNode('client')">
+                <rect class="node-box" x="14" y="82" width="150" height="64" />
+                <text x="26" y="101" fill="var(--cds-blue-text)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">01 · INGRESS</text>
+                <text x="26" y="119" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="13" font-weight="600">REST Client</text>
+                <text id="n-client-sub" x="26" y="135" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="10">HTTP 1.1 / JSON</text>
+              </g>
+
+              <g id="n-req" class="g-node" onclick="inspectNode('req')">
+                <rect class="node-box" x="218" y="82" width="160" height="64" />
+                <text x="230" y="101" fill="var(--cds-text-helper)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">02 · ESQL COMPUTE</text>
+                <text x="230" y="119" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="13" font-weight="600">BuildSoapRequest</text>
+                <text x="230" y="135" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="10">JSON &rarr; XMLNSC</text>
+              </g>
+
+              <g id="n-soap" class="g-node" onclick="inspectNode('soap')">
+                <rect class="node-box" x="436" y="82" width="164" height="64" />
+                <text x="448" y="101" fill="var(--cds-purple)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">03 · LEGACY SOAP</text>
+                <text x="448" y="119" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="13" font-weight="600">Core Banking :8081</text>
+                <text id="n-soap-sub" x="448" y="135" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="10">Spring-WS / WSDL</text>
+              </g>
+
+              <g id="n-map" class="g-node" onclick="inspectNode('map')">
+                <rect class="node-box" x="670" y="38" width="166" height="58" />
+                <text x="682" y="55" fill="var(--cds-green)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">04A · HAPPY PATH</text>
+                <text x="682" y="72" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="12.5" font-weight="600">Map &amp; Mask IBAN</text>
+                <text x="682" y="87" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="9.5">MaskIban() + MQMD</text>
+              </g>
+
+              <g id="n-fault" class="g-node" onclick="inspectNode('fault')">
+                <rect class="node-box" x="670" y="136" width="166" height="58" />
+                <text x="682" y="153" fill="var(--cds-red)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">04B · FAULT CATCH</text>
+                <text x="682" y="170" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="12.5" font-weight="600">HandleSoapFault</text>
+                <text id="n-fault-sub" x="682" y="185" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="9.5">BLOB &rarr; 400 / 404</text>
+              </g>
+
+              <g id="n-mq" class="g-node" onclick="inspectNode('mq')">
+                <rect class="node-box" x="906" y="26" width="160" height="60" />
+                <text x="918" y="43" fill="var(--cds-green)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">ASYNC AUDIT</text>
+                <text x="918" y="60" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="12.5" font-weight="600">IBM MQ · QM1</text>
+                <text id="n-mq-sub" x="918" y="75" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="9.5">AUDIT.TRANSFERS.Q</text>
+              </g>
+
+              <g id="n-reply" class="g-node" onclick="inspectNode('reply')">
+                <rect class="node-box" x="906" y="124" width="160" height="60" />
+                <text x="918" y="141" fill="var(--cds-blue-text)" font-family="IBM Plex Mono" font-size="9.5" font-weight="600">SYNC EGRESS</text>
+                <text x="918" y="158" fill="var(--cds-text-primary)" font-family="IBM Plex Sans" font-size="12.5" font-weight="600">HTTPReply JSON</text>
+                <text id="n-reply-sub" x="918" y="173" fill="var(--cds-text-secondary)" font-family="IBM Plex Mono" font-size="9.5">Awaiting call...</text>
+              </g>
+
+              <g id="packet-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Interactive ACE Node Spec Bar -->
+          <div class="node-spec-bar">
+            <div class="spec-cell"><div class="spec-k">Selected Node</div><div id="spec-name" class="spec-v">BuildSoapRequest</div></div>
+            <div class="spec-cell"><div class="spec-k">ACE Node Class</div><div id="spec-class" class="spec-v">ComIbmComputeNode</div></div>
+            <div class="spec-cell"><div class="spec-k">Artifact / Policy</div><div id="spec-artifact" class="spec-v">ExecuteTransfer.esql</div></div>
+            <div class="spec-cell"><div class="spec-k">Responsibility</div><div id="spec-desc" class="spec-v">JSON → SOAP 1.1 XMLNSC + Header</div></div>
+          </div>
+        </div>
+
+        <!-- Chronological 1 -> 2 -> 3 Wire Inspector -->
+        <div class="wire-3col">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">01 · REST JSON Ingress</span>
+              <span class="tag tag-blue">HTTPInput</span>
+            </div>
+            <div class="code-shell" style="border:none;">
+              <div id="hdr-ingress" class="code-headers"><span><strong>Method:</strong> POST /api/v1/transfers</span><span><strong>Content-Type:</strong> application/json</span></div>
+              <div id="wire-ingress" class="code-body" style="max-height:310px;">// Run a transfer or click "Test 200 OK flow" to capture live wire traffic.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">02 · Mediated SOAP 1.1 XML</span>
+              <span class="tag tag-purple">XMLNSC</span>
+            </div>
+            <div class="code-shell" style="border:none;">
+              <div id="hdr-soap" class="code-headers"><span><strong>Target:</strong> core-banking-soap:8081/ws</span><span><strong>Content-Type:</strong> text/xml; charset=utf-8</span></div>
+              <div id="wire-soap" class="code-body" style="max-height:310px;">&lt;!-- SOAP 1.1 Envelope with cb:RequestMetadataHeader --&gt;</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">03 · Gateway JSON Egress</span>
+              <span id="wire-egress-tag" class="tag tag-green">HTTPReply</span>
+            </div>
+            <div class="code-shell" style="border:none;">
+              <div id="hdr-egress" class="code-headers"><span><strong>Status:</strong> Awaiting reply</span><span><strong>Server:</strong> IBM App Connect Enterprise</span></div>
+              <div id="wire-egress" class="code-body" style="max-height:310px;">// Mediated HTTP 200 JSON or translated HTTP 400 / 404 SOAP Fault.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: IBM MQ AUDIT QUEUE BROWSER
+      ==================================================================== -->
+      <section id="view-mq" class="view-panel">
+        <div class="page-header">
+          <div>
+            <div class="breadcrumb"><span>QM1</span> / Queues / AUDIT.TRANSFERS.Q</div>
+            <h1 class="page-title">IBM MQ Persistent Audit Browser</h1>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-ghost" onclick="switchView('workbench')">&larr; Back to workbench</button>
+            <button class="btn btn-secondary" onclick="loadMqAudit()">Refresh queue</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="panel-title">Queue Messages</span>
+              <span id="mq-browser-count" class="tag tag-green">0 messages</span>
+            </div>
+            <input id="mq-search" class="cds-input" style="height:32px; width:290px;" placeholder="Filter by TXN ID, masked IBAN, or CorrelID..." oninput="renderMqFullTable()" />
+          </div>
+
+          <div class="table-scroll" style="max-height:360px; overflow-y:auto;">
+            <table class="cds-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Transaction ID</th>
+                  <th>Event Type</th>
+                  <th>Persistence</th>
+                  <th>Masked Source IBAN</th>
+                  <th>Masked Dest IBAN</th>
+                  <th class="num">Amount</th>
+                  <th>Correlation ID</th>
+                </tr>
+              </thead>
+              <tbody id="mq-full-body">
+                <tr><td colspan="8" style="text-align:center; color:var(--cds-text-helper); padding:24px;">Loading queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="panel-title">Selected Message Inspector (MQMD + Masked Payload)</span>
+              <span id="mq-inspect-meta" class="tag tag-gray">Select a row above</span>
+            </div>
+            <button class="btn btn-ghost" style="height:26px; font-size:11px;" onclick="copySelectedMq()">Copy payload</button>
+          </div>
+          <div class="code-shell" style="border:none;">
+            <div id="mq-inspect-headers" class="code-headers"><span><strong>QMGR:</strong> QM1</span><span><strong>Queue:</strong> AUDIT.TRANSFERS.Q</span><span><strong>CCSID:</strong> 1208 (UTF-8)</span><span><strong>Format:</strong> MQSTR</span></div>
+            <div id="mq-inspect-json" class="code-body" style="max-height:260px;">Click any message row above to inspect its full MQMD descriptor and PCI-masked JSON payload.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast-host" class="toast-host"></div>
+
+  <script>
+    let txChart = null;
+    let lastTxnsCache = [];
+    let lastRawResponse = "";
+    let lastMqInspected = "";
+    let mqMessagesCache = [];
+    let selectedMqIndex = null;
+
+    const NODE_SPECS = {
+      client: { name: "HTTPInput", cls: "ComIbmWSInputNode", artifact: "payment-gateway-api.yaml", desc: "Ingests REST JSON on :7800 with X-Correlation-ID" },
+      req:    { name: "BuildSoapRequest", cls: "ComIbmComputeNode", artifact: "ExecuteTransfer.esql", desc: "Builds SOAP 1.1 XMLNSC + RequestMetadataHeader" },
+      soap:   { name: "CallCoreBankingSoap", cls: "ComIbmWSRequestNode", artifact: "core-banking.wsdl", desc: "Invokes Java 17 Spring-WS backend at :8081/ws" },
+      map:    { name: "MapSoapResponse", cls: "ComIbmComputeNode", artifact: "MaskIban() + PROPAGATE out1", desc: "Masks IBANs, sets MQMD.CorrelId, maps JSON 200" },
+      fault:  { name: "HandleSoapFault", cls: "ComIbmComputeNode", artifact: "ExecuteTransfer_HandleSoapFault", desc: "Parses HTTP 500 BLOB XML → 400 / 404 / 502 JSON" },
+      mq:     { name: "PublishAuditMQ", cls: "ComIbmMQOutputNode", artifact: "{MQPolicyProject}:QM1Policy", desc: "Persistent UTF-8 MQI put to AUDIT.TRANSFERS.Q" },
+      reply:  { name: "HTTPReply", cls: "ComIbmWSReplyNode", artifact: "PAYMENT_GATEWAY_IS :7800", desc: "Returns JSON reply with echoed X-Correlation-ID" }
+    };
+
+    function uuid() {
+      return crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function withLineNumbers(highlightedText) {
+      return highlightedText.split("\n").map((line, i) =>
+        `<div class="code-line"><span class="ln">${i + 1}</span><span class="lc">${line || " "}</span></div>`
+      ).join("");
+    }
+
+    function formatJsonLines(obj) {
+      const json = escapeHtml(JSON.stringify(obj, null, 2)).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        m => {
+          let cls = "jn";
+          if (/^"/.test(m)) cls = /:$/.test(m) ? "jk" : "js";
+          else if (/true|false|null/.test(m)) cls = "jb";
+          return `<span class="${cls}">${m}</span>`;
+        }
+      );
+      return withLineNumbers(json);
+    }
+
+    function formatXmlLines(xml) {
+      const colored = escapeHtml(xml).replace(
+        /(&lt;\/?[a-zA-Z0-9:_-]+)([\s\S]*?)(\/?&gt;)/g,
+        (_, openTag, attrs, closeBracket) => {
+          const styledAttrs = attrs.replace(
+            /([a-zA-Z0-9:_-]+)=(".*?")/g,
+            '<span class="xa">$1</span>=<span class="xv">$2</span>'
+          );
+          return `<span class="xt">${openTag}</span>${styledAttrs}<span class="xt">${closeBracket}</span>`;
+        }
+      );
+      return withLineNumbers(colored);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "g100" ? "g10" : "g100";
+      root.setAttribute("data-theme", next);
+      document.getElementById("theme-label").textContent = `Theme: ${next.toUpperCase()}`;
+      renderChart(lastTxnsCache);
+    }
+
+    function notify(title, sub, ok = true) {
+      const host = document.getElementById("toast-host");
+      const el = document.createElement("div");
+      el.className = `cds-toast ${ok ? "ok" : "err"}`;
+      el.innerHTML = `<div class="cds-toast-title">${escapeHtml(title)}</div><div class="cds-toast-sub">${escapeHtml(sub)}</div>`;
+      host.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 180);
+      }, 3400);
+    }
+
+    function switchView(view) {
+      ["workbench", "topology", "mq"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("active", v === view);
+        document.getElementById(`nav-${v}`).classList.toggle("active", v === view);
+      });
+    }
+
+    function inspectNode(key) {
+      const spec = NODE_SPECS[key];
+      if (!spec) return;
+      document.querySelectorAll(".g-node").forEach(n => n.classList.remove("selected"));
+      const target = document.getElementById(`n-${key}`);
+      if (target) target.classList.add("selected");
+      document.getElementById("spec-name").textContent = spec.name;
+      document.getElementById("spec-class").textContent = spec.cls;
+      document.getElementById("spec-artifact").textContent = spec.artifact;
+      document.getElementById("spec-desc").textContent = spec.desc;
+    }
+
+    function resetCorr() {
+      document.getElementById("corrId").value = uuid();
+    }
+
+    function applyPreset(type) {
+      resetCorr();
+      if (type === "happy") {
+        document.getElementById("amount").value = "1500.00";
+        document.getElementById("refNote").value = "ACE ESQL Settlement";
+      } else {
+        document.getElementById("amount").value = "9999999.00";
+        document.getElementById("refNote").value = "Overdraft Fault Test";
+      }
+    }
+
+    function triggerInvalidIban() {
+      document.getElementById("acct-tab-scbl").classList.remove("active");
+      document.getElementById("acct-tab-habb").classList.remove("active");
+      fetchStatement("PK00INVALID000000000000", true);
+    }
+
+    function copyLastResponse() {
+      if (!lastRawResponse) return;
+      navigator.clipboard.writeText(lastRawResponse);
+      notify("Copied", "Gateway JSON response copied to clipboard", true);
+    }
+
+    function copySelectedMq() {
+      if (!lastMqInspected) return;
+      navigator.clipboard.writeText(lastMqInspected);
+      notify("Copied", "MQMD & masked JSON copied to clipboard", true);
+    }
+
+    function updateWorkbenchStages({ flowName, ok, mqQueued, status, latency, corrId, errCode }) {
+      document.getElementById("wb-flow-tag").textContent = flowName;
+      document.getElementById("wb-flow-tag").className = "tag tag-blue";
+
+      const setSt = (id, cls, sub) => {
+        document.getElementById(id).className = `stage ${cls}`;
+        document.getElementById(`${id}-sub`).textContent = sub;
+      };
+
+      setSt("st-1", "ok", `HTTP ${status} · ${latency} ms`);
+      setSt("st-2", "ok", "XMLNSC header injected");
+      setSt("st-3", ok ? "ok" : "err", ok ? "SOAP 200 OK" : "SOAP 500 Fault");
+      setSt("st-4", ok ? "ok" : "err", ok ? "Mapped & IBAN masked" : (errCode || "Fault mapped"));
+      setSt("st-5", mqQueued ? "ok" : "skipped", mqQueued ? "Persisted · MQSTR" : "Skipped");
+
+      const tag = document.getElementById("kpi-status-tag");
+      tag.className = `tag ${ok ? "tag-green" : "tag-red"}`;
+      tag.textContent = ok ? `${status} OK` : `${status} Fault`;
+      document.getElementById("kpi-latency").textContent = `${latency} ms`;
+      document.getElementById("kpi-correl").textContent = `CorrelID: ${corrId}`;
+    }
+
+    function animateDot(pathId, color, ms) {
+      return new Promise(resolve => {
+        const path = document.getElementById(pathId);
+        const layer = document.getElementById("packet-layer");
+        if (!path || !layer) return resolve();
+        const len = path.getTotalLength();
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("r", "4");
+        dot.setAttribute("fill", color);
+        layer.appendChild(dot);
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / ms);
+          const pt = path.getPointAtLength(t * len);
+          dot.setAttribute("cx", pt.x);
+          dot.setAttribute("cy", pt.y);
+          if (t < 1) requestAnimationFrame(step);
+          else { dot.remove(); resolve(); }
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    function setEdge(id, style) {
+      const el = document.getElementById(id);
+      el.setAttribute("class", `edge-line ${style}`);
+      const m = style === "ok" ? "green" : style === "blue" ? "blue" : style === "err" ? "red" : "gray";
+      el.setAttribute("marker-end", `url(#arrow-${m})`);
+    }
+
+    async function updateFlowSchematic({ flowName, ok, mqQueued, status, latency, errCode }) {
+      ["n-client", "n-req", "n-soap", "n-map", "n-fault", "n-mq", "n-reply"].forEach(id => {
+        document.getElementById(id).setAttribute("class", "g-node");
+      });
+      ["e-in", "e-soap", "e-ok", "e-fault", "e-mq", "e-reply-ok", "e-reply-err"].forEach(id => setEdge(id, ""));
+
+      document.getElementById("svg-flow-name").textContent = flowName;
+      document.getElementById("svg-hud-status").textContent = ok ? `${status} OK` : `${status} ${errCode || "FAULT"}`;
+      document.getElementById("svg-hud-status").style.color = ok ? "var(--cds-green)" : "var(--cds-red)";
+      document.getElementById("svg-hud-latency").textContent = `${latency} ms`;
+
+      document.getElementById("n-client").setAttribute("class", "g-node blue");
+      setEdge("e-in", "blue");
+      await animateDot("e-in", "#0f62fe", 160);
+
+      document.getElementById("n-req").setAttribute("class", "g-node blue");
+      setEdge("e-soap", "blue");
+      await animateDot("e-soap", "#0f62fe", 180);
+
+      if (ok) {
+        document.getElementById("n-soap").setAttribute("class", "g-node ok");
+        document.getElementById("n-soap-sub").textContent = "SOAP 200 OK";
+        document.getElementById("n-fault").setAttribute("class", "g-node dim");
+        setEdge("e-ok", "ok");
+        await animateDot("e-ok", "#42be65", 180);
+
+        document.getElementById("n-map").setAttribute("class", "g-node ok");
+        setEdge("e-reply-ok", "ok");
+        const anims = [animateDot("e-reply-ok", "#0f62fe", 180)];
+        if (mqQueued) {
+          setEdge("e-mq", "ok");
+          anims.push(animateDot("e-mq", "#42be65", 180));
+        } else {
+          document.getElementById("n-mq").setAttribute("class", "g-node dim");
+        }
+        await Promise.all(anims);
+
+        if (mqQueued) {
+          document.getElementById("n-mq").setAttribute("class", "g-node ok");
+          document.getElementById("n-mq-sub").textContent = "Persisted · Masked";
+        }
+        document.getElementById("n-reply").setAttribute("class", "g-node ok");
+        document.getElementById("n-reply-sub").textContent = `HTTP ${status} · ${latency} ms`;
+      } else {
+        document.getElementById("n-soap").setAttribute("class", "g-node err");
+        document.getElementById("n-soap-sub").textContent = "SOAP 500 Fault";
+        document.getElementById("n-map").setAttribute("class", "g-node dim");
+        document.getElementById("n-mq").setAttribute("class", "g-node dim");
+        setEdge("e-fault", "err");
+        await animateDot("e-fault", "#fa4d56", 180);
+
+        document.getElementById("n-fault").setAttribute("class", "g-node err");
+        document.getElementById("n-fault-sub").textContent = errCode || "Fault mapped";
+        setEdge("e-reply-err", "err");
+        await animateDot("e-reply-err", "#fa4d56", 180);
+
+        document.getElementById("n-reply").setAttribute("class", "g-node err");
+        document.getElementById("n-reply-sub").textContent = `HTTP ${status} · ${latency} ms`;
+      }
+    }
+
+    function updateWireDiff({ method, path, corrId, status, latency, ok, ingressObj, soapXml, egressObj }) {
+      document.getElementById("hdr-ingress").innerHTML =
+        `<span><strong>Route:</strong> ${escapeHtml(method)} ${escapeHtml(path)}</span><span><strong>X-Correlation-ID:</strong> ${escapeHtml(corrId.slice(0, 14))}…</span>`;
+      document.getElementById("hdr-soap").innerHTML =
+        `<span><strong>Endpoint:</strong> core-banking-soap:8081/ws</span><span><strong>Header:</strong> cb:RequestMetadataHeader</span>`;
+      document.getElementById("hdr-egress").innerHTML =
+        `<span><strong>Status:</strong> HTTP ${status} (${latency} ms)</span><span><strong>Server:</strong> IBM App Connect Enterprise</span>`;
+
+      const tag = document.getElementById("wire-egress-tag");
+      tag.className = `tag ${ok ? "tag-green" : "tag-red"}`;
+      tag.textContent = ok ? `HTTP ${status} OK` : `HTTP ${status} Fault`;
+
+      document.getElementById("wire-ingress").innerHTML = formatJsonLines(ingressObj);
+      document.getElementById("wire-soap").innerHTML = formatXmlLines(soapXml);
+      document.getElementById("wire-egress").innerHTML = formatJsonLines(egressObj);
+    }
+
+    function buildTransferSoapXml(p, corrId) {
+      return `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"\n                  xmlns:cb="http://mmohibali.dev/soa/corebanking/v1">\n  <soapenv:Header>\n    <cb:RequestMetadataHeader>\n      <cb:correlationId>${corrId}</cb:correlationId>\n      <cb:channelId>ACE-PAYMENT-GATEWAY</cb:channelId>\n    </cb:RequestMetadataHeader>\n  </soapenv:Header>\n  <soapenv:Body>\n    <cb:ExecuteTransferRequest>\n      <cb:idempotencyKey>${p.idempotencyKey}</cb:idempotencyKey>\n      <cb:sourceIban>${p.sourceIban}</cb:sourceIban>\n      <cb:destinationIban>${p.destinationIban}</cb:destinationIban>\n      <cb:amount>${Number(p.amount).toFixed(2)}</cb:amount>\n      <cb:currency>${p.currency}</cb:currency>\n      <cb:referenceNote>${p.referenceNote}</cb:referenceNote>\n    </cb:ExecuteTransferRequest>\n  </soapenv:Body>\n</soapenv:Envelope>`;
+    }
+
+    function buildStatementSoapXml(iban, corrId) {
+      return `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"\n                  xmlns:cb="http://mmohibali.dev/soa/corebanking/v1">\n  <soapenv:Header>\n    <cb:RequestMetadataHeader>\n      <cb:correlationId>${corrId}</cb:correlationId>\n      <cb:channelId>ACE-PAYMENT-GATEWAY</cb:channelId>\n    </cb:RequestMetadataHeader>\n  </soapenv:Header>\n  <soapenv:Body>\n    <cb:GetAccountStatementRequest>\n      <cb:iban>${iban}</cb:iban>\n    </cb:GetAccountStatementRequest>\n  </soapenv:Body>\n</soapenv:Envelope>`;
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderChart(txns) {
+      lastTxnsCache = txns || [];
+      const ctx = document.getElementById("txChart").getContext("2d");
+      const labels = lastTxnsCache.map(t => (t.transactionId || "").replace("TXN-", "#"));
+      const values = lastTxnsCache.map(t => Number(t.amount || 0));
+
+      if (txChart) txChart.destroy();
+      txChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["None"],
+          datasets: [{
+            label: "Amount (PKR)",
+            data: values.length ? values : [0],
+            backgroundColor: cssVar("--chart-bar"),
+            hoverBackgroundColor: cssVar("--chart-bar-hover"),
+            borderRadius: 0,
+            barThickness: 24,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#111111",
+              borderColor: "#393939",
+              borderWidth: 1,
+              cornerRadius: 0,
+              titleFont: { family: "IBM Plex Mono", size: 11 },
+              bodyFont: { family: "IBM Plex Mono", size: 11 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: cssVar("--chart-axis") },
+              ticks: { color: cssVar("--chart-tick"), font: { family: "IBM Plex Mono", size: 10 } }
+            },
+            y: {
+              grid: { color: cssVar("--chart-grid") },
+              border: { display: false },
+              ticks: { color: cssVar("--chart-tick"), font: { family: "IBM Plex Mono", size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch("/ui-api/health");
+        const h = await res.json();
+        document.getElementById("dot-ace").className = "dot " + (h.ace ? "up" : "down");
+        document.getElementById("dot-soap").className = "dot " + (h.soap ? "up" : "down");
+        document.getElementById("dot-mq").className = "dot " + (h.mq ? "up" : "down");
+        const d = h.mqDepth ?? 0;
+        document.getElementById("hdr-mq-depth").textContent = d;
+        document.getElementById("kpi-mq-depth").textContent = d;
+        document.getElementById("nav-mq-badge").textContent = d;
+      } catch (e) {}
+    }
+
+    async function syncAccountBalances() {
+      const pairs = [
+        ["PK36SCBL0000001123456702", "kpi-scbl"],
+        ["PK42HABB0000009988776601", "kpi-habb"]
+      ];
+      for (const [iban, elId] of pairs) {
+        try {
+          const r = await fetch(`/api/v1/accounts/${encodeURIComponent(iban)}/statement`);
+          if (r.ok) {
+            const d = await r.json();
+            document.getElementById(elId).textContent =
+              `${Number(d.currentBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} ${d.currency || "PKR"}`;
+          }
+        } catch (e) {}
+      }
+    }
+
+    function selectAccount(iban) {
+      document.getElementById("acct-tab-scbl").classList.toggle("active", iban === "PK36SCBL0000001123456702");
+      document.getElementById("acct-tab-habb").classList.toggle("active", iban === "PK42HABB0000009988776601");
+      fetchStatement(iban, true);
+    }
+
+    async function executeTransfer() {
+      const corrId = document.getElementById("corrId").value.trim() || uuid();
+      const payload = {
+        idempotencyKey: uuid(),
+        sourceIban: document.getElementById("srcIban").value.trim(),
+        destinationIban: document.getElementById("dstIban").value.trim(),
+        amount: parseFloat(document.getElementById("amount").value),
+        currency: document.getElementById("currency").value.trim(),
+        referenceNote: document.getElementById("refNote").value.trim()
+      };
+
+      const badge = document.getElementById("transfer-badge");
+      badge.className = "tag tag-blue";
+      badge.textContent = "Mediating...";
+
+      const res = await fetch("/api/v1/transfers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Correlation-ID": corrId },
+        body: JSON.stringify(payload)
+      });
+      const latency = res.headers.get("X-Proxy-Latency-Ms") || "—";
+      const data = await res.json();
+
+      lastRawResponse = JSON.stringify(data, null, 2);
+      document.getElementById("transfer-out").innerHTML = formatJsonLines(data);
+
+      updateWireDiff({
+        method: "POST",
+        path: "/api/v1/transfers",
+        corrId,
+        status: res.status,
+        latency,
+        ok: res.ok,
+        ingressObj: payload,
+        soapXml: buildTransferSoapXml(payload, corrId),
+        egressObj: data
+      });
+
+      const meta = {
+        flowName: "ExecuteTransfer.msgflow",
+        ok: res.ok,
+        mqQueued: res.ok,
+        status: res.status,
+        latency,
+        corrId,
+        errCode: data.errorCode
+      };
+      updateWorkbenchStages(meta);
+      await updateFlowSchematic(meta);
+
+      if (res.ok) {
+        badge.className = "tag tag-green";
+        badge.textContent = `200 OK · ${latency} ms`;
+        notify("Transfer settled & audited", `${data.transactionId} persisted to AUDIT.TRANSFERS.Q`, true);
+        fetchStatement(payload.sourceIban, false);
+        syncAccountBalances();
+        loadMqAudit();
+        refreshHealth();
+      } else {
+        badge.className = "tag tag-red";
+        badge.textContent = `${res.status} ${data.errorCode || "Fault"}`;
+        notify(`SOAP Fault translated (HTTP ${res.status})`, `${data.errorCode}: ${data.message}`, false);
+      }
+      resetCorr();
+    }
+
+    async function fetchStatement(overrideIban, animate = true) {
+      const iban = overrideIban || document.getElementById("stmtIban").value.trim();
+      document.getElementById("stmtIban").value = iban;
+      const corrId = uuid();
+
+      const res = await fetch(`/api/v1/accounts/${encodeURIComponent(iban)}/statement`, {
+        headers: { "X-Correlation-ID": corrId }
+      });
+      const latency = res.headers.get("X-Proxy-Latency-Ms") || "—";
+      const data = await res.json();
+
+      if (animate) {
+        updateWireDiff({
+          method: "GET",
+          path: `/api/v1/accounts/${iban}/statement`,
+          corrId,
+          status: res.status,
+          latency,
+          ok: res.ok,
+          ingressObj: { method: "GET", iban, correlationId: corrId },
+          soapXml: buildStatementSoapXml(iban, corrId),
+          egressObj: data
+        });
+        const meta = {
+          flowName: "GetAccountStatement.msgflow",
+          ok: res.ok,
+          mqQueued: false,
+          status: res.status,
+          latency,
+          corrId,
+          errCode: data.errorCode
+        };
+        updateWorkbenchStages(meta);
+        updateFlowSchematic(meta);
+      }
+
+      const faultBox = document.getElementById("stmt-fault-box");
+      const healthySec = document.getElementById("stmt-healthy-section");
+
+      if (!res.ok) {
+        healthySec.style.display = "none";
+        faultBox.classList.add("show");
+        document.getElementById("stmt-error").innerHTML = formatJsonLines(data);
+        notify(`Statement lookup fault (HTTP ${res.status})`, data.errorCode || "ERR_ACCOUNT_NOT_FOUND", false);
+        return;
+      }
+
+      faultBox.classList.remove("show");
+      healthySec.style.display = "flex";
+
+      const balStr = `${Number(data.currentBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} ${data.currency || "PKR"}`;
+      document.getElementById("stmt-iban-label").textContent = data.iban;
+      document.getElementById("stmt-balance").textContent = balStr;
+
+      const txns = data.transactions || [];
+      renderChart(txns);
+
+      const tbody = document.getElementById("stmt-rows");
+      if (!txns.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--cds-text-helper); padding:20px;">No transactions recorded.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = txns.slice().reverse().map(t => `
+        <tr>
+          <td class="mono" style="font-weight:500;">${escapeHtml(t.transactionId || "—")}</td>
+          <td><span class="tag ${t.direction === "CREDIT" ? "tag-green" : "tag-red"}">${escapeHtml(t.direction || "—")}</span></td>
+          <td class="mono" style="color:var(--cds-text-secondary);">${escapeHtml(t.counterpartyIban || "—")}</td>
+          <td class="num">${t.amount != null ? Number(t.amount).toLocaleString(undefined, { minimumFractionDigits: 2 }) : "—"}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadMqAudit() {
+      try {
+        const res = await fetch("/ui-api/mq-audit");
+        const data = await res.json();
+        mqMessagesCache = data.messages || [];
+        const depth = data.depth || 0;
+        document.getElementById("hdr-mq-depth").textContent = depth;
+        document.getElementById("kpi-mq-depth").textContent = depth;
+        document.getElementById("nav-mq-badge").textContent = depth;
+        document.getElementById("mq-browser-count").textContent = `${depth} message${depth === 1 ? "" : "s"}`;
+
+        renderMqPreview();
+        renderMqFullTable();
+      } catch (e) {
+        document.getElementById("mq-preview-body").innerHTML =
+          `<tr><td colspan="6" style="color:var(--cds-red); padding:16px;">Failed to browse MQ: ${escapeHtml(e)}</td></tr>`;
+      }
+    }
+
+    function renderMqPreview() {
+      const tbody = document.getElementById("mq-preview-body");
+      if (!mqMessagesCache.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--cds-text-helper); padding:20px;">Queue empty. Execute a transfer to emit an audit event.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = mqMessagesCache.slice(0, 5).map(m => {
+        const p = m.payload || {};
+        return `
+          <tr class="clickable" onclick="inspectMqAndOpen(${m.index})">
+            <td class="mono" style="font-weight:500;">${escapeHtml(p.transactionId || "MSG #" + m.index)}</td>
+            <td><span class="tag tag-green">${m.persistent ? "Persistent · MQSTR" : "Non-persistent"}</span></td>
+            <td><span class="tag tag-yellow">${escapeHtml(p.maskedSourceIban || "—")}</span></td>
+            <td><span class="tag tag-yellow">${escapeHtml(p.maskedDestIban || "—")}</span></td>
+            <td class="num">${p.amount != null ? Number(p.amount).toLocaleString() : "—"} ${escapeHtml(p.currency || "")}</td>
+            <td class="mono" style="color:var(--cds-text-secondary);">${escapeHtml(p.correlationId || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMqFullTable() {
+      const tbody = document.getElementById("mq-full-body");
+      const q = (document.getElementById("mq-search").value || "").trim().toLowerCase();
+      const rows = mqMessagesCache.filter(m => !q || JSON.stringify(m).toLowerCase().includes(q));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--cds-text-helper); padding:24px;">No matching messages in AUDIT.TRANSFERS.Q.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(m => {
+        const p = m.payload || {};
+        const sel = selectedMqIndex === m.index ? "selected" : "";
+        return `
+          <tr class="clickable ${sel}" onclick="inspectMqMessage(${m.index})">
+            <td class="mono">${m.index}</td>
+            <td class="mono" style="font-weight:500;">${escapeHtml(p.transactionId || "—")}</td>
+            <td class="mono">${escapeHtml(p.eventType || "—")}</td>
+            <td><span class="tag tag-green">${m.persistent ? "Persistent" : "Non-pers"}</span></td>
+            <td><span class="tag tag-yellow">${escapeHtml(p.maskedSourceIban || "—")}</span></td>
+            <td><span class="tag tag-yellow">${escapeHtml(p.maskedDestIban || "—")}</span></td>
+            <td class="num">${p.amount != null ? Number(p.amount).toLocaleString() : "—"} ${escapeHtml(p.currency || "")}</td>
+            <td class="mono" style="color:var(--cds-text-secondary);">${escapeHtml(p.correlationId || "—")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function inspectMqMessage(idx) {
+      selectedMqIndex = idx;
+      const msg = mqMessagesCache.find(m => m.index === idx);
+      if (!msg) return;
+      renderMqFullTable();
+
+      const fullObj = {
+        mqmd: {
+          queueManager: "QM1",
+          queue: "AUDIT.TRANSFERS.Q",
+          persistence: msg.persistent ? "MQPER_PERSISTENT (1)" : "MQPER_NOT_PERSISTENT (0)",
+          codedCharSetId: 1208,
+          format: "MQSTR",
+          correlIdHex: msg.correlIdHex,
+          putTimestamp: msg.putTimestamp
+        },
+        payload: msg.payload
+      };
+      lastMqInspected = JSON.stringify(fullObj, null, 2);
+
+      document.getElementById("mq-inspect-meta").className = "tag tag-blue";
+      document.getElementById("mq-inspect-meta").textContent = `Message #${msg.index} · Put ${msg.putTimestamp || "N/A"}`;
+      document.getElementById("mq-inspect-headers").innerHTML =
+        `<span><strong>QMGR:</strong> QM1</span><span><strong>Queue:</strong> AUDIT.TRANSFERS.Q</span><span><strong>Persistence:</strong> ${msg.persistent ? "1 (Persistent)" : "0"}</span><span><strong>CorrelId Hex:</strong> ${escapeHtml((msg.correlIdHex || "").slice(0, 16))}…</span>`;
+      document.getElementById("mq-inspect-json").innerHTML = formatJsonLines(fullObj);
+    }
+
+    function inspectMqAndOpen(idx) {
+      switchView("mq");
+      inspectMqMessage(idx);
+    }
+
+    async function quickWireTest(mode) {
+      applyPreset(mode);
+      if (mode === "happy") document.getElementById("amount").value = "600.00";
+      await executeTransfer();
+    }
+
+    async function runShowcaseDemo() {
+      const btn = document.getElementById("demo-btn");
+      btn.disabled = true;
+
+      switchView("workbench");
+      applyPreset("happy");
+      document.getElementById("amount").value = "750.00";
+      document.getElementById("refNote").value = "Live Demo · Happy Settlement";
+      await executeTransfer();
+      await new Promise(r => setTimeout(r, 1500));
+
+      switchView("topology");
+      inspectNode("map");
+      await new Promise(r => setTimeout(r, 1400));
+
+      applyPreset("overdraft");
+      await executeTransfer();
+      inspectNode("fault");
+      await new Promise(r => setTimeout(r, 1600));
+
+      switchView("mq");
+      if (mqMessagesCache.length) inspectMqMessage(mqMessagesCache[0].index);
+      await new Promise(r => setTimeout(r, 1800));
+
+      switchView("workbench");
+      applyPreset("happy");
+      btn.disabled = false;
+    }
+
+    function syncAllData() {
+      refreshHealth();
+      syncAccountBalances();
+      fetchStatement(document.getElementById("stmtIban").value.trim(), false);
+      loadMqAudit();
+    }
+
+    resetCorr();
+    inspectNode("req");
+    syncAllData();
+  </script>
+</body>
+</html>

@@ -1,6 +1,20 @@
 # Fintech Payment Gateway Mediator — IBM ACE, IBM MQ & Legacy SOAP
 
-An enterprise **REST-to-SOAP Integration Mediator** built on **IBM App Connect Enterprise (ACE)**, **IBM MQ**, and **Docker Compose**. It exposes modern OpenAPI 3.0 REST/JSON endpoints, translates requests into contract-first legacy **SOAP 1.1 / XML** calls against a Core Banking backend, maps SOAP Faults into structured HTTP error responses, and asynchronously publishes **PCI/PII-masked compliance audit events** to IBM MQ.
+An enterprise **REST-to-SOAP Integration Mediator** built on **IBM App Connect Enterprise (ACE)**, **IBM MQ**, and **Docker Compose**, paired with an **IBM Carbon Observability Console**. It exposes modern OpenAPI 3.0 REST/JSON endpoints, translates requests into contract-first legacy **SOAP 1.1 / XML** calls against a Core Banking backend, maps SOAP Faults into structured HTTP error responses, and asynchronously publishes **PCI/PII-masked compliance audit events** to IBM MQ.
+
+---
+
+## Live Demo
+
+https://github.com/user-attachments/assets/b648bf18-8a15-4560-822d-f1e96fd47d1f
+
+> **Walkthrough:** Executes a live `POST /api/v1/transfers` settlement through IBM ACE (`ExecuteTransfer.msgflow`) into the Java SOAP backend, inspects the mediated `REST JSON → SOAP 1.1 XML → HTTPReply` wire diff, triggers an HTTP `400` `ERR_INSUFFICIENT_FUNDS` SOAP Fault translation, and verifies the persisted, IBAN-masked audit event in IBM MQ (`QM1 / AUDIT.TRANSFERS.Q`).
+
+### Execution & Audit Previews
+
+| Happy-Path Mediation (`200 OK` + MQ) | SOAP Fault Translation (`400`) | IBM MQ Audit Browser (`QM1`) |
+| :---: | :---: | :---: |
+| ![Happy-Path Flow](docs/media/flow-happy-path.png) | ![SOAP Fault Flow](docs/media/flow-fault-path.png) | ![IBM MQ Audit Browser](docs/media/mq-browser.png) |
 
 ---
 
@@ -8,6 +22,7 @@ An enterprise **REST-to-SOAP Integration Mediator** built on **IBM App Connect E
 
 ```mermaid
 flowchart LR
+    UI["Payment Gateway Console<br/>(IBM Carbon UI :3000)"]
     Client["Modern Client / API Consumer<br/>(REST / JSON)"]
 
     subgraph ACE["IBM App Connect Enterprise (PAYMENT_GATEWAY_IS :7800)"]
@@ -36,11 +51,23 @@ flowchart LR
         AuditQ -.->|Backout| DLQ
     end
 
+    UI -->|Proxy REST / Live MQ Browse| HTTPIn
     Client -->|HTTP POST / GET| HTTPIn
     HTTPReq -->|SOAP 1.1 / XML| SOAP
     MQOut -->|Async Persistent MQI| AuditQ
     HTTPReply -->|JSON Response| Client
 ```
+
+---
+
+## Live Observability Console (`http://localhost:3000`)
+
+Built with the **IBM Carbon Design System** (Gray-100 / Gray-10 live theme toggle) and served via a zero-dependency Python proxy (`frontend/server.py`):
+
+* **Gateway Workbench:** Live SCBL/HABB ledger balances, 5-stage mediation stepper, one-click scenario presets (`200 OK`, `400 Overdraft`, `404 Invalid IBAN`), Chart.js transaction volume histogram, and recent MQ audit feed.
+* **Flow & Wire Inspector:** Interactive orthogonal SVG schematic of `ExecuteTransfer.msgflow` and `GetAccountStatement.msgflow` with click-to-inspect ACE node specs (`ComIbmComputeNode`, `ComIbmMQOutputNode`, policy bindings) and a chronological `01 REST Ingress → 02 SOAP 1.1 XML → 03 Gateway Egress` payload diff.
+* **IBM MQ Audit Browser:** Searchable non-destructive browser for `QM1 / AUDIT.TRANSFERS.Q` (`amqsbcg`) with full `MQMD` descriptor and PCI-masked JSON payload inspection.
+* **One-Click Live Demo:** Choreographs a full settlement, SOAP wire capture, overdraft fault translation, and MQ audit inspection automatically.
 
 ---
 
@@ -71,6 +98,11 @@ ace-fintech-payment-mediator/
 │       ├── ExecuteTransfer.esql           # REST->SOAP, IBAN masking, MQ audit & Fault ESQL
 │       ├── GetAccountStatement.msgflow    # GET /api/v1/accounts/{iban}/statement flow
 │       └── GetAccountStatement.esql       # Path extraction, XML->JSON array & 404 Fault ESQL
+├── docs/
+│   └── media/                             # Console screenshots for README gallery
+├── frontend/
+│   ├── server.py                          # Zero-dependency proxy to ACE :7800 & live MQ browser
+│   └── index.html                         # IBM Carbon (G100/G10) Gateway Console & Wire Inspector
 ├── mq/
 │   └── 20-audit-queues.mqsc               # Auto-provisions AUDIT.TRANSFERS.Q, DLQ & AUTHREC
 ├── openapi/
@@ -83,12 +115,12 @@ ace-fintech-payment-mediator/
 
 ---
 
-## Quickstart (Run Locally in 3 Steps)
+## Quickstart (Run Locally)
 
 ### Prerequisites
 * **Docker Desktop** running locally.
 * **Core Banking SOAP Image (`core-banking-soap-service:1.0`)** built from the companion repository: [core-banking-soap-service](https://github.com/mmohibali/core-banking-soap-service).
-* **Python 3.x** (standard library only) for running the E2E verification script.
+* **Python 3.x** (standard library only) for the console server and E2E verification script.
 
 ### 1. Start the 3-Tier Enterprise Stack
 ```cmd
@@ -117,12 +149,19 @@ python scripts\test-e2e.py
 ALL 5 END-TO-END INTEGRATION TESTS PASSED!
 ```
 
+### 4. Launch the Live Observability Console
+```cmd
+python frontend\server.py
+```
+Open **`http://localhost:3000`** and click **Run live demo** in the top-right header to watch a full REST → ACE → SOAP → MQ settlement and SOAP Fault trace in real time.
+
 ---
 
 ## Live Admin Dashboards & Endpoints
 
 | Service | URL | Credentials / Notes |
 | :--- | :--- | :--- |
+| **Payment Gateway Console** | `http://localhost:3000` | IBM Carbon UI (G100 / G10 toggle) |
 | **IBM ACE REST API** | `http://localhost:7800/api/v1/transfers` | `POST` JSON transfer |
 | **IBM ACE Statement API** | `http://localhost:7800/api/v1/accounts/{iban}/statement` | `GET` JSON statement |
 | **IBM ACE Web UI** | `http://localhost:7600` | No auth (dev mode) |
