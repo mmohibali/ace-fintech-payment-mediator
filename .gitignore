@@ -6,4 +6,4 @@
 # OS & IDE
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/docs/media/*.mp4
