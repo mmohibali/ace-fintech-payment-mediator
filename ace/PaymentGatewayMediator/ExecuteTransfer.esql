@@ -70,7 +70,7 @@ CREATE COMPUTE MODULE ExecuteTransfer_MapSoapResponse
 		SET OutputRoot.JSON.Data.idempotencyKey   = Environment.Variables.IdempotencyKey;
 		SET OutputRoot.JSON.Data.maskedSourceIban = MaskIban(Environment.Variables.SourceIban);
 		SET OutputRoot.JSON.Data.maskedDestIban   = MaskIban(Environment.Variables.DestinationIban);
-		SET OutputRoot.JSON.Data.amount           = Environment.Variables.Amount;
+		SET OutputRoot.JSON.Data.amount           = CAST(Environment.Variables.Amount AS DECIMAL);
 		SET OutputRoot.JSON.Data.currency         = respRef.cb:currency;
 		SET OutputRoot.JSON.Data.status           = respRef.cb:status;
 		SET OutputRoot.JSON.Data.processedAt      = respRef.cb:processedAt;

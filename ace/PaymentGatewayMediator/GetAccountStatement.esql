@@ -1,0 +1,140 @@
+DECLARE soap_ns NAMESPACE 'http://schemas.xmlsoap.org/soap/envelope/';
+DECLARE core_ns NAMESPACE 'http://mmohibali.dev/soa/corebanking/v1';
+
+-- ============================================================================
+-- 1. REST GET /api/v1/accounts/{iban}/statement -> SOAP GetAccountStatementRequest
+-- ============================================================================
+CREATE COMPUTE MODULE GetAccountStatement_BuildSoapRequest
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER COALESCE(
+			InputRoot.HTTPInputHeader."X-Correlation-Id",
+			InputRoot.HTTPInputHeader."X-Correlation-ID",
+			UUIDASCHAR
+		);
+
+		-- Path segments: [1]=api, [2]=v1, [3]=accounts, [4]={iban}, [5]=statement
+		-- Extract {iban} from "GET http://.../api/v1/accounts/{iban}/statement HTTP/1.1"
+		DECLARE origCmd CHARACTER COALESCE(InputRoot.HTTPInputHeader."X-Original-HTTP-Command", '');
+		DECLARE afterAccounts CHARACTER SUBSTRING(origCmd AFTER '/api/v1/accounts/');
+		DECLARE iban CHARACTER TRIM(SUBSTRING(afterAccounts BEFORE '/statement'));
+
+		SET Environment.Variables.CorrelationId = corrId;
+		SET Environment.Variables.RequestedIban = iban;
+
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.HTTPRequestHeader."Content-Type" = 'text/xml; charset=utf-8';
+		SET OutputRoot.HTTPRequestHeader."SOAPAction"   = '';
+
+		SET OutputRoot.XMLNSC.soap_ns:Envelope.(XMLNSC.NamespaceDecl)xmlns:soapenv = soap_ns;
+		SET OutputRoot.XMLNSC.soap_ns:Envelope.(XMLNSC.NamespaceDecl)xmlns:cb      = core_ns;
+
+		SET OutputRoot.XMLNSC.soap_ns:Envelope.soap_ns:Header.core_ns:RequestMetadataHeader.core_ns:correlationId = corrId;
+		SET OutputRoot.XMLNSC.soap_ns:Envelope.soap_ns:Header.core_ns:RequestMetadataHeader.core_ns:channelId     = 'ACE-PAYMENT-GATEWAY';
+
+		SET OutputRoot.XMLNSC.soap_ns:Envelope.soap_ns:Body.core_ns:GetAccountStatementRequest.core_ns:iban = iban;
+
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- ============================================================================
+-- 2. SOAP GetAccountStatementResponse -> Modern REST JSON (with Array Mapping)
+-- ============================================================================
+CREATE COMPUTE MODULE GetAccountStatement_MapSoapResponse
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER Environment.Variables.CorrelationId;
+		DECLARE respRef REFERENCE TO InputRoot.XMLNSC.soap_ns:Envelope.soap_ns:Body.core_ns:GetAccountStatementResponse;
+
+		SET OutputRoot.Properties.CodedCharSetId = 1208;
+		SET OutputRoot.HTTPReplyHeader."Content-Type"     = 'application/json; charset=utf-8';
+		SET OutputRoot.HTTPReplyHeader."X-Correlation-ID" = corrId;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 200;
+
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.iban              = respRef.core_ns:iban;
+		IF respRef.core_ns:accountHolderName IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.accountHolderName = respRef.core_ns:accountHolderName;
+		END IF;
+		IF respRef.core_ns:currency IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.currency = respRef.core_ns:currency;
+		END IF;
+		SET OutputRoot.JSON.Data.currentBalance    = CAST(respRef.core_ns:currentBalance AS DECIMAL);
+		IF respRef.core_ns:accountStatus IS NOT NULL THEN
+			SET OutputRoot.JSON.Data.accountStatus = respRef.core_ns:accountStatus;
+		END IF;
+		SET OutputRoot.JSON.Data.correlationId     = corrId;
+
+		-- Map repeating XML <transactions> elements into a JSON Array
+		CREATE FIELD OutputRoot.JSON.Data.transactions IDENTITY (JSON.Array)transactions;
+		DECLARE txRef REFERENCE TO respRef.core_ns:transactions[1];
+		WHILE LASTMOVE(txRef) DO
+			CREATE LASTCHILD OF OutputRoot.JSON.Data.transactions NAME 'Item';
+			DECLARE outTx REFERENCE TO OutputRoot.JSON.Data.transactions.Item[<];
+			DECLARE childRef REFERENCE TO txRef.*[1];
+			WHILE LASTMOVE(childRef) DO
+				DECLARE fieldName CHARACTER FIELDNAME(childRef);
+				IF fieldName = 'amount' THEN
+					SET outTx.{fieldName} = CAST(FIELDVALUE(childRef) AS DECIMAL);
+				ELSE
+					SET outTx.{fieldName} = FIELDVALUE(childRef);
+				END IF;
+				MOVE childRef NEXTSIBLING;
+			END WHILE;
+			MOVE txRef NEXTSIBLING REPEAT NAME;
+		END WHILE;
+
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- ============================================================================
+-- 3. SOAP Fault Translator -> Structured HTTP 404 / 400 / 502 JSON Response
+-- ============================================================================
+CREATE COMPUTE MODULE GetAccountStatement_HandleSoapFault
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER COALESCE(Environment.Variables.CorrelationId, UUIDASCHAR);
+
+		IF EXISTS(InputRoot.BLOB.BLOB[]) THEN
+			CREATE LASTCHILD OF Environment.Variables.ParsedFault DOMAIN('XMLNSC') PARSE(InputRoot.BLOB.BLOB CCSID 1208);
+		END IF;
+
+		DECLARE errCode CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorCode,
+			InputRoot.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorCode,
+			'ERR_SOAP_BACKEND_FAULT'
+		);
+		DECLARE errMsg CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorMessage,
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:faultstring,
+			'Downstream Core Banking SOAP error'
+		);
+		DECLARE faultCorrId CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:correlationId,
+			corrId
+		);
+
+		DECLARE httpStatus INTEGER 400;
+		IF errCode = 'ERR_ACCOUNT_NOT_FOUND' THEN
+			SET httpStatus = 404;
+		ELSEIF errCode = 'ERR_SOAP_BACKEND_FAULT' THEN
+			SET httpStatus = 502;
+		END IF;
+
+		SET OutputRoot.Properties.CodedCharSetId = 1208;
+		SET OutputRoot.HTTPReplyHeader."Content-Type"     = 'application/json; charset=utf-8';
+		SET OutputRoot.HTTPReplyHeader."X-Correlation-ID" = corrId;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = httpStatus;
+
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.status        = httpStatus;
+		SET OutputRoot.JSON.Data.errorCode     = errCode;
+		SET OutputRoot.JSON.Data.message       = errMsg;
+		SET OutputRoot.JSON.Data.correlationId = faultCorrId;
+		SET OutputRoot.JSON.Data.timestamp     = CAST(CURRENT_TIMESTAMP AS CHARACTER FORMAT 'IU');
+
+		RETURN TRUE;
+	END;
+END MODULE;
