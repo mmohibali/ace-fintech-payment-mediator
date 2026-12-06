@@ -1,0 +1,160 @@
+DECLARE soapenv NAMESPACE 'http://schemas.xmlsoap.org/soap/envelope/';
+DECLARE cb      NAMESPACE 'http://mmohibali.dev/soa/corebanking/v1';
+
+-- ============================================================================
+-- 1. REST JSON -> Legacy SOAP 1.1 XML Envelope (with RequestMetadataHeader)
+-- ============================================================================
+CREATE COMPUTE MODULE ExecuteTransfer_BuildSoapRequest
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER COALESCE(
+			InputRoot.HTTPInputHeader."X-Correlation-Id",
+			InputRoot.HTTPInputHeader."X-Correlation-ID",
+			UUIDASCHAR
+		);
+
+		SET Environment.Variables.CorrelationId   = corrId;
+		SET Environment.Variables.IdempotencyKey  = InputRoot.JSON.Data.idempotencyKey;
+		SET Environment.Variables.SourceIban      = InputRoot.JSON.Data.sourceIban;
+		SET Environment.Variables.DestinationIban = InputRoot.JSON.Data.destinationIban;
+		SET Environment.Variables.Amount          = InputRoot.JSON.Data.amount;
+		SET Environment.Variables.Currency        = InputRoot.JSON.Data.currency;
+
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.HTTPRequestHeader."Content-Type" = 'text/xml; charset=utf-8';
+		SET OutputRoot.HTTPRequestHeader."SOAPAction"   = '';
+
+		SET OutputRoot.XMLNSC.soapenv:Envelope.(XMLNSC.NamespaceDecl)xmlns:soapenv = soapenv;
+		SET OutputRoot.XMLNSC.soapenv:Envelope.(XMLNSC.NamespaceDecl)xmlns:cb      = cb;
+
+		SET OutputRoot.XMLNSC.soapenv:Envelope.soapenv:Header.cb:RequestMetadataHeader.cb:correlationId = corrId;
+		SET OutputRoot.XMLNSC.soapenv:Envelope.soapenv:Header.cb:RequestMetadataHeader.cb:channelId     = 'ACE-PAYMENT-GATEWAY';
+
+		CREATE FIELD OutputRoot.XMLNSC.soapenv:Envelope.soapenv:Body.cb:ExecuteTransferRequest;
+		DECLARE reqRef REFERENCE TO OutputRoot.XMLNSC.soapenv:Envelope.soapenv:Body.cb:ExecuteTransferRequest;
+
+		SET reqRef.cb:idempotencyKey  = InputRoot.JSON.Data.idempotencyKey;
+		SET reqRef.cb:sourceIban      = InputRoot.JSON.Data.sourceIban;
+		SET reqRef.cb:destinationIban = InputRoot.JSON.Data.destinationIban;
+		SET reqRef.cb:amount          = CAST(InputRoot.JSON.Data.amount AS DECIMAL);
+		SET reqRef.cb:currency        = InputRoot.JSON.Data.currency;
+
+		IF InputRoot.JSON.Data.referenceNote IS NOT NULL THEN
+			SET reqRef.cb:referenceNote = InputRoot.JSON.Data.referenceNote;
+		END IF;
+
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- ============================================================================
+-- 2. Legacy SOAP 1.1 Response -> Async IBM MQ Audit Event + Sync REST JSON
+-- ============================================================================
+CREATE COMPUTE MODULE ExecuteTransfer_MapSoapResponse
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER Environment.Variables.CorrelationId;
+		DECLARE respRef REFERENCE TO InputRoot.XMLNSC.soapenv:Envelope.soapenv:Body.cb:ExecuteTransferResponse;
+
+		-- Branch A (out1): Publish Masked Compliance Audit Event to IBM MQ
+		SET OutputRoot.Properties.CodedCharSetId = 1208;
+		CREATE NEXTSIBLING OF OutputRoot.Properties DOMAIN 'MQMD';
+		SET OutputRoot.MQMD.Format      = MQFMT_STRING;
+		SET OutputRoot.MQMD.Persistence = MQPER_PERSISTENT;
+		SET OutputRoot.MQMD.CorrelId    = CAST(SUBSTRING(REPLACE(corrId, '-', '') FROM 1 FOR 24) AS BLOB CCSID 1208);
+
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.eventType        = 'FUNDS_TRANSFER_COMPLETED';
+		SET OutputRoot.JSON.Data.correlationId    = corrId;
+		SET OutputRoot.JSON.Data.transactionId    = respRef.cb:transactionId;
+		SET OutputRoot.JSON.Data.idempotencyKey   = Environment.Variables.IdempotencyKey;
+		SET OutputRoot.JSON.Data.maskedSourceIban = MaskIban(Environment.Variables.SourceIban);
+		SET OutputRoot.JSON.Data.maskedDestIban   = MaskIban(Environment.Variables.DestinationIban);
+		SET OutputRoot.JSON.Data.amount           = Environment.Variables.Amount;
+		SET OutputRoot.JSON.Data.currency         = respRef.cb:currency;
+		SET OutputRoot.JSON.Data.status           = respRef.cb:status;
+		SET OutputRoot.JSON.Data.processedAt      = respRef.cb:processedAt;
+
+		PROPAGATE TO TERMINAL 'out1' FINALIZE DEFAULT DELETE DEFAULT;
+
+		-- Branch B (out): Return Modern REST JSON Response to Caller
+		SET OutputRoot.Properties.CodedCharSetId = 1208;
+		SET OutputRoot.HTTPReplyHeader."Content-Type"     = 'application/json; charset=utf-8';
+		SET OutputRoot.HTTPReplyHeader."X-Correlation-ID" = corrId;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 200;
+
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.transactionId    = respRef.cb:transactionId;
+		SET OutputRoot.JSON.Data.status           = respRef.cb:status;
+		SET OutputRoot.JSON.Data.sourceNewBalance = CAST(respRef.cb:sourceNewBalance AS DECIMAL);
+		SET OutputRoot.JSON.Data.currency         = respRef.cb:currency;
+		SET OutputRoot.JSON.Data.processedAt      = respRef.cb:processedAt;
+		SET OutputRoot.JSON.Data.correlationId    = corrId;
+		SET OutputRoot.JSON.Data.auditQueued      = TRUE;
+
+		RETURN TRUE;
+	END;
+
+	CREATE FUNCTION MaskIban(IN rawIban CHARACTER) RETURNS CHARACTER
+	BEGIN
+		DECLARE len INTEGER LENGTH(COALESCE(rawIban, ''));
+		IF len <= 8 THEN
+			RETURN '****';
+		END IF;
+		RETURN LEFT(rawIban, 4) || REPLICATE('*', len - 8) || RIGHT(rawIban, 4);
+	END;
+END MODULE;
+
+-- ============================================================================
+-- 3. SOAP Fault Translator -> Structured HTTP 400 / 404 / 502 JSON Response
+-- ============================================================================
+CREATE COMPUTE MODULE ExecuteTransfer_HandleSoapFault
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE corrId CHARACTER COALESCE(Environment.Variables.CorrelationId, UUIDASCHAR);
+
+		-- HTTPRequest routes HTTP 500 SOAP Faults to the Error terminal as BLOB
+		IF EXISTS(InputRoot.BLOB.BLOB[]) THEN
+			CREATE LASTCHILD OF Environment.Variables.ParsedFault DOMAIN('XMLNSC') PARSE(InputRoot.BLOB.BLOB CCSID 1208);
+		END IF;
+
+		DECLARE errCode CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorCode,
+			InputRoot.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorCode,
+			'ERR_SOAP_BACKEND_FAULT'
+		);
+		DECLARE errMsg CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorMessage,
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:faultstring,
+			InputRoot.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:errorMessage,
+			InputRoot.XMLNSC.*:Envelope.*:Body.*:Fault.*:faultstring,
+			'Downstream Core Banking SOAP error'
+		);
+		DECLARE faultCorrId CHARACTER COALESCE(
+			Environment.Variables.ParsedFault.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:correlationId,
+			InputRoot.XMLNSC.*:Envelope.*:Body.*:Fault.*:detail.*:BankingServiceFault.*:correlationId,
+			corrId
+		);
+
+		DECLARE httpStatus INTEGER 400;
+		IF errCode = 'ERR_ACCOUNT_NOT_FOUND' THEN
+			SET httpStatus = 404;
+		ELSEIF errCode = 'ERR_SOAP_BACKEND_FAULT' THEN
+			SET httpStatus = 502;
+		END IF;
+
+		SET OutputRoot.Properties.CodedCharSetId = 1208;
+		SET OutputRoot.HTTPReplyHeader."Content-Type"     = 'application/json; charset=utf-8';
+		SET OutputRoot.HTTPReplyHeader."X-Correlation-ID" = corrId;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = httpStatus;
+
+		CREATE FIELD OutputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.status        = httpStatus;
+		SET OutputRoot.JSON.Data.errorCode     = errCode;
+		SET OutputRoot.JSON.Data.message       = errMsg;
+		SET OutputRoot.JSON.Data.correlationId = faultCorrId;
+		SET OutputRoot.JSON.Data.timestamp     = CAST(CURRENT_TIMESTAMP AS CHARACTER FORMAT 'IU');
+
+		RETURN TRUE;
+	END;
+END MODULE;
