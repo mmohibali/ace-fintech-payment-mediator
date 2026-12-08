@@ -167,3 +167,13 @@ Open **`http://localhost:3000`** and click **Run live demo** in the top-right he
 | **IBM ACE Web UI** | `http://localhost:7600` | No auth (dev mode) |
 | **IBM MQ Web Console** | `https://localhost:9443/ibmmq/console/` | `admin` / `passw0rd` |
 | **Legacy SOAP WSDL** | `http://localhost:8081/ws/core-banking.wsdl` | Contract-first WSDL/XSD |
+
+---
+
+## End-to-End IBM SOA Portfolio Suite
+
+| Layer | Repository | Role |
+| :--- | :--- | :--- |
+| **1. Synchronous Mediation** | [`ace-fintech-payment-mediator`](https://github.com/mmohibali/ace-fintech-payment-mediator) | REST-to-SOAP gateway in IBM ACE v11 with IBAN masking, SOAP Fault translation, and async MQ audit logging |
+| **2. Event-Driven Backbone** | [`ace-mq-pubsub-router`](https://github.com/mmohibali/ace-mq-pubsub-router) | Content-based ESQL Pub/Sub router consuming `AUDIT.TRANSFERS.Q`, fanning out via MQ wildcards, with `BOTHRESH(3)` DLQ recovery |
+| **3. Legacy Core Backend** | [`core-banking-soap-service`](https://github.com/mmohibali/core-banking-soap-service) | Contract-first SOAP 1.1 / XSD / WSDL Core Banking ledger in Java 17 (Spring-WS) with XXE-hardened XSLT & SoapUI suite |
